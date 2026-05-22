@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp webfetch-1779314837128-u0b6xr.bin design.gz)",
+      "Bash(gunzip -c design.gz)",
+      "Bash(cat /tmp/design_bundle/aama-removals/project/index.html)",
+      "Read(//private/tmp/design_bundle/aama-removals/project/**)",
+      "Read(//tmp/design_bundle/aama-removals/project/**)"
+    ]
+  }
+}
