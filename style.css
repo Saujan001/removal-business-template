@@ -1363,7 +1363,7 @@ h1, h2, h3, h4 {
   .section { padding: 50px 0; }
 
   /* ---- Typography ---- */
-  h1 { font-size: 28px !important; }
+  h1 { font-size: 34px !important; }
   h2 { font-size: 22px; }
   h3 { font-size: 18px; }
   body { font-size: 15px; }
@@ -1372,11 +1372,14 @@ h1, h2, h3, h4 {
   .btn { min-height: 44px; }
 
   /* ---- Navigation ---- */
-  .nav-inner { padding: 0 20px; }
+  :root { --nav-h: 56px; }
+  .nav-inner { padding: 0 16px; }
   .nav-logo-sub { display: none; }
   .nav-phone { display: none; }
+  #openQuoteBtn { padding: 8px 14px; font-size: 13px; min-height: unset; height: auto; }
   .nav-mobile a {
-    padding: 16px 0;
+    padding: 10px 20px;
+    font-size: 15px;
     min-height: 44px;
     display: flex;
     align-items: center;
@@ -1389,7 +1392,7 @@ h1, h2, h3, h4 {
     padding: calc(var(--nav-h) + 20px) 0 50px;
     text-align: center;
   }
-  .hero h1 { font-size: 28px !important; }
+  .hero h1 { font-size: 34px !important; }
   .hero-sub { font-size: 15px; margin: 0 auto 28px; }
   .hero-eyebrow { justify-content: center; }
   .hero-ctas {
@@ -1397,7 +1400,7 @@ h1, h2, h3, h4 {
     align-items: center;
     width: 100%;
   }
-  .hero-ctas .btn { width: 100%; justify-content: center; }
+  .hero-ctas .btn { width: 100%; justify-content: center; padding: 12px 24px; font-size: 14px; min-height: unset; }
 
   /* Trust badges: 2×2 grid, centered */
   .hero-badges {
