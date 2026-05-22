@@ -425,7 +425,7 @@ h1, h2, h3, h4 {
   display: flex;
   gap: 60px;
   white-space: nowrap;
-  animation: scroll 28s linear infinite;
+  animation: scroll 16s linear infinite;
   font-family: var(--f-display);
   font-weight: 800;
   font-size: 28px;
@@ -1376,7 +1376,16 @@ h1, h2, h3, h4 {
   .nav-inner { padding: 0 16px; }
   .nav-logo-sub { display: none; }
   .nav-phone { display: none; }
-  #openQuoteBtn { padding: 8px 14px; font-size: 13px; min-height: unset; height: auto; }
+  #openQuoteBtn {
+    padding: 7px 12px;
+    font-size: 12px;
+    min-height: unset;
+    height: auto;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.55);
+    color: var(--white);
+  }
+  #openQuoteBtn:hover { background: rgba(255,255,255,0.1); }
   .nav-mobile a {
     padding: 10px 20px;
     font-size: 15px;
@@ -1393,21 +1402,22 @@ h1, h2, h3, h4 {
     text-align: center;
   }
   .hero h1 { font-size: 34px !important; }
+  .hero h1 .outline { color: var(--white); -webkit-text-stroke: 0; }
   .hero-sub { font-size: 15px; margin: 0 auto 28px; }
-  .hero-eyebrow { justify-content: center; }
+  .hero-eyebrow { justify-content: center; border: none; padding: 0; }
   .hero-ctas {
     flex-direction: column;
     align-items: center;
     width: 100%;
   }
-  .hero-ctas .btn { width: 100%; justify-content: center; padding: 12px 24px; font-size: 14px; min-height: unset; }
+  .hero-ctas .btn { width: 100%; justify-content: center; padding: 13px 24px; font-size: 14px; min-height: unset; }
 
   /* Trust badges: 2×2 grid, centered */
   .hero-badges {
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     border-top: 1px solid var(--line);
-    padding: 24px 0 28px;
+    padding: 24px 60px 28px 0;
   }
   .hero-badge {
     display: flex;
@@ -1534,7 +1544,17 @@ h1, h2, h3, h4 {
   /* ---- Miscellaneous ---- */
   .marquee-track { font-size: 22px; gap: 36px; }
   .marquee-item { gap: 36px; }
-  .float-wa { width: 52px; height: 52px; bottom: 20px; right: 20px; }
+  .float-wa {
+    width: 50px;
+    height: 50px;
+    background: #1A1A1A;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+    bottom: 24px;
+    right: 16px;
+  }
+  .float-wa:hover { transform: scale(1.06); }
+  .float-wa-pulse { display: none; }
+  .float-wa svg { width: 24px; height: 24px; }
 
   /* ---- Lightbox ---- */
   .lightbox { padding: 20px; }
