@@ -1391,23 +1391,32 @@ h1, h2, h3, h4 {
 
   /* ---- Hero ---- */
   .hero {
-    height: auto; max-height: none; min-height: auto;
-    padding: calc(var(--nav-h) + 20px) 0 50px;
+    min-height: 100vh;
+    height: auto;
+    max-height: none;
+    padding: calc(var(--nav-h) + 20px) 0 0;
     text-align: center;
+  }
+  .hero-grid {
+    min-height: calc(100vh - var(--nav-h) - 40px);
+    display: flex;
+    align-items: center;
+    padding-bottom: 20px;
   }
   .hero h1 { font-size: 34px !important; }
   .hero h1 .outline { color: var(--white); -webkit-text-stroke: 0; }
   .hero-sub { font-size: 15px; margin: 0 auto 28px; }
   .hero-eyebrow { justify-content: center; border: none; padding: 0; }
-  .hero-ctas { flex-direction: column; align-items: center; width: 100%; }
+  .hero-ctas { flex-direction: column; align-items: center; width: 100%; gap: 12px; }
   .hero-ctas .btn { width: 100%; justify-content: center; padding: 13px 24px; font-size: 14px; min-height: unset; }
 
-  /* ---- Trust badges: 2×2 grid ---- */
+  /* ---- Trust badges: 2×2 grid, below fold ---- */
   .hero-badges {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     border-top: 1px solid var(--line);
-    padding: 24px 0 28px;
+    padding: 24px 0 40px;
+    margin-top: 40px;
   }
   .hero-badge {
     display: flex;
