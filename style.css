@@ -847,11 +847,22 @@ h1, h2, h3, h4 {
   margin-bottom: 28px;
   font-weight: 500;
 }
-.testimonial-author {
+.testimonial-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 20px;
+  margin-bottom: 4px;
+}
+.testimonial-source {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.testimonial-author {
+  padding-top: 16px;
   border-top: 1px solid var(--line-dark);
 }
 .testimonial-name {
@@ -865,14 +876,6 @@ h1, h2, h3, h4 {
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.testimonial-source {
-  display: flex; align-items: center; gap: 6px;
-  font-family: var(--f-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -1244,7 +1247,7 @@ h1, h2, h3, h4 {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: 20px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 280ms ease;
@@ -1254,13 +1257,13 @@ h1, h2, h3, h4 {
   background: var(--white);
   color: var(--ink);
   width: 100%;
-  max-width: 760px;
-  max-height: calc(100vh - 48px);
+  max-width: 520px;
+  max-height: calc(100vh - 40px);
   position: relative;
   transform: translateY(20px) scale(0.98);
   opacity: 0;
   transition: transform 320ms cubic-bezier(.2,.7,.2,1), opacity 280ms ease;
-  border-top: 4px solid var(--red);
+  border-top: 3px solid var(--red);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1268,8 +1271,8 @@ h1, h2, h3, h4 {
 .quote-modal.open .quote-modal-card { transform: translateY(0) scale(1); opacity: 1; }
 .quote-modal-close {
   position: absolute;
-  top: 14px; right: 14px;
-  width: 34px; height: 34px;
+  top: 12px; right: 12px;
+  width: 30px; height: 30px;
   background: transparent;
   border: 1px solid var(--line-dark);
   color: var(--ink);
@@ -1285,39 +1288,39 @@ h1, h2, h3, h4 {
   transform: rotate(90deg);
 }
 .quote-modal-head {
-  padding: 24px 36px 14px;
+  padding: 18px 28px 10px;
   border-bottom: 1px solid var(--line-dark);
   flex-shrink: 0;
 }
 .quote-modal-eyebrow {
-  display: inline-flex; align-items: center; gap: 8px;
+  display: inline-flex; align-items: center; gap: 6px;
   font-family: var(--f-mono);
-  font-size: 10px;
+  font-size: 9px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 10px;
-  padding: 5px 9px;
+  margin-bottom: 8px;
+  padding: 4px 8px;
   border: 1px solid var(--line-dark);
 }
 .quote-modal-title {
   font-family: var(--f-display);
   font-weight: 900;
-  font-size: 30px;
+  font-size: 24px;
   text-transform: uppercase;
   letter-spacing: 0.01em;
   line-height: 0.95;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 .quote-modal-sub {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .quote-modal-sub a { color: var(--red); font-weight: 600; border-bottom: 1px solid currentColor; }
 .quote-form-modal {
-  padding: 18px 36px 28px;
+  padding: 14px 28px 20px;
   border: none;
   overflow-y: auto;
   flex: 1;
@@ -1326,13 +1329,13 @@ h1, h2, h3, h4 {
 .quote-form-modal::before { display: none; }
 .quote-form-modal .quote-form-title,
 .quote-form-modal .quote-form-head { display: none; }
-.quote-form-modal .quote-form-grid { gap: 12px; }
-.quote-form-modal .field label { font-size: 9px; margin-bottom: 5px; }
+.quote-form-modal .quote-form-grid { gap: 8px; }
+.quote-form-modal .field label { font-size: 9px; margin-bottom: 4px; }
 .quote-form-modal .field input,
 .quote-form-modal .field select,
-.quote-form-modal .field textarea { padding: 10px 12px; font-size: 14px; }
-.quote-form-modal .field textarea { min-height: 64px; }
-.quote-form-modal .btn { height: 48px; font-size: 14px; margin-top: 4px; }
+.quote-form-modal .field textarea { padding: 9px 10px; font-size: 13px; height: 38px; }
+.quote-form-modal .field textarea { height: auto; min-height: 52px; }
+.quote-form-modal .btn { height: 40px; font-size: 13px; margin-top: 4px; }
 
 /* ===== Responsive ===== */
 @media (max-width: 1100px) {
@@ -1378,11 +1381,11 @@ h1, h2, h3, h4 {
   .marquee-track { font-size: 22px; gap: 36px; }
   .marquee-item { gap: 36px; }
   .float-wa { width: 52px; height: 52px; bottom: 20px; right: 20px; }
-  .quote-modal { padding: 12px; }
-  .quote-modal-card { max-height: calc(100vh - 24px); }
-  .quote-modal-head { padding: 22px 22px 12px; }
-  .quote-form-modal { padding: 16px 22px 22px; }
-  .quote-modal-title { font-size: 24px; }
+  .quote-modal { padding: 10px; }
+  .quote-modal-card { max-height: calc(100vh - 20px); }
+  .quote-modal-head { padding: 16px 18px 10px; }
+  .quote-form-modal { padding: 12px 18px 18px; }
+  .quote-modal-title { font-size: 20px; }
   .quote-form-modal .quote-form-grid { grid-template-columns: 1fr; }
   .quote-form-modal .field.full { grid-column: auto; }
   .lightbox { padding: 20px; }
