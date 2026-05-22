@@ -1,6 +1,8 @@
 /* ============================================================
    /api/notify.js — Vercel serverless function
-   Sends email notification via Resend when a quote is submitted.
+   Sends two emails via Resend when a quote is submitted:
+     1. Business notification to NOTIFY_TO
+     2. Confirmation email to the customer
 
    Environment variables required (set in Vercel dashboard):
      RESEND_API_KEY   — your Resend API key (re_xxxxxxxxx)
@@ -32,7 +34,8 @@ export default async function handler(req, res) {
     moving_from, moving_to, preferred_date, message
   } = req.body;
 
-  const html = `
+  /* --- 1. Business notification email --- */
+  const businessHtml = `
     <h2>New Quote Request — AAMA Removal & Cleaning</h2>
     <table style="border-collapse:collapse;width:100%;font-family:sans-serif;font-size:15px">
       <tr><td style="padding:8px 12px;background:#f5f5f5;font-weight:600;width:160px">Name</td><td style="padding:8px 12px;border-bottom:1px solid #eee">${escHtml(name)}</td></tr>
@@ -47,26 +50,56 @@ export default async function handler(req, res) {
     <p style="margin-top:20px;font-family:sans-serif;font-size:13px;color:#888">Submitted via AAMA website at ${new Date().toLocaleString('en-AU', { timeZone: 'Australia/Sydney' })} AEST</p>
   `;
 
-  try {
-    const r = await fetch('https://api.resend.com/emails', {
+  /* --- 2. Customer confirmation email --- */
+  const customerHtml = `
+    <div style="font-family:sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a;max-width:600px">
+      <p>Hi ${escHtml(name)},</p>
+      <p>Thank you for getting in touch with AAMA Removal &amp; Cleaning.</p>
+      <p>We have received your enquiry and will call you back shortly to discuss your requirements and provide a free quote.</p>
+      <p>If you need to speak to us urgently, call us anytime on <a href="tel:+61433703066" style="color:#C0392B;font-weight:600">0433 703 066</a> or <a href="tel:+61403730350" style="color:#C0392B;font-weight:600">0403 730 350</a>. We are available 24/7.</p>
+      <p style="margin-top:32px">Warm regards,<br>
+      <strong>AAMA Removal &amp; Cleaning Team</strong><br>
+      Sydney, NSW</p>
+    </div>
+  `;
+
+  const sendEmail = (payload) =>
+    fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${RESEND_API_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
+      body: JSON.stringify(payload),
+    });
+
+  try {
+    const [bizRes, custRes] = await Promise.all([
+      sendEmail({
         from: NOTIFY_FROM,
         to: [NOTIFY_TO],
         reply_to: email,
         subject: `New Quote Request — ${escHtml(name)} (${escHtml(service)})`,
-        html,
+        html: businessHtml,
       }),
-    });
+      sendEmail({
+        from: NOTIFY_FROM,
+        to: [email],
+        subject: 'Thanks for your enquiry — AAMA Removal & Cleaning',
+        html: customerHtml,
+      }),
+    ]);
 
-    if (!r.ok) {
-      const body = await r.text();
-      console.error('Resend API error:', r.status, body);
-      return res.status(500).json({ error: 'Email send failed' });
+    if (!bizRes.ok) {
+      const body = await bizRes.text();
+      console.error('Resend business email error:', bizRes.status, body);
+      return res.status(500).json({ error: 'Business notification failed' });
+    }
+
+    if (!custRes.ok) {
+      /* Non-fatal — business was notified; log and continue */
+      const body = await custRes.text();
+      console.warn('Resend customer confirmation error:', custRes.status, body);
     }
 
     return res.status(200).json({ ok: true });
