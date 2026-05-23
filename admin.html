@@ -532,8 +532,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   const btn = document.getElementById('saveBtn');
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
-    const { error } = await sb.from('site_settings').upsert([{
-      id: 1,
+    const { error } = await sb.from('site_settings').update({
       primary_phone:   document.getElementById('s-phone1').value.trim(),
       secondary_phone: document.getElementById('s-phone2').value.trim(),
       email:           document.getElementById('s-email').value.trim(),
@@ -544,7 +543,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
       instagram_url:   document.getElementById('s-ig').value.trim(),
       tiktok_url:      document.getElementById('s-tt').value.trim(),
       logo_url:        savedLogoUrl,
-    }], { onConflict: 'id' });
+    }).eq('id', 1);
     if (error) throw error;
     showMsg('settingsMsg', 'ok', 'Settings saved successfully.');
   } catch (e) {
@@ -568,7 +567,7 @@ document.getElementById('logoFile').addEventListener('change', async e => {
     setProgress('logoProg', 'logoBar', 80);
     const { data: u } = sb.storage.from(BUCKET).getPublicUrl(path);
     savedLogoUrl = u.publicUrl;
-    await sb.from('site_settings').upsert([{ id: 1, logo_url: savedLogoUrl }], { onConflict: 'id' });
+    await sb.from('site_settings').update({ logo_url: savedLogoUrl }).eq('id', 1);
     setProgress('logoProg', 'logoBar', 100);
     document.getElementById('logoPreview').src = savedLogoUrl;
     showMsg('logoMsg', 'ok', 'Logo updated.');
