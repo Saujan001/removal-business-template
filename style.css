@@ -1412,8 +1412,7 @@ h1, h2, h3, h4 {
     padding: 0;
   }
   .hero-text { max-width: 100%; }
-  /* Hide announcement banner on mobile */
-  .hero-eyebrow { display: none; }
+  .hero-eyebrow { justify-content: center; border: none; padding: 0; margin-bottom: 16px; }
   .hero h1 {
     font-size: 36px !important;
     font-weight: 800;
