@@ -124,13 +124,24 @@ function renderGallery(filter) {
    Gallery filter tabs
    ============================================================ */
 function initGalleryTabs() {
-  const tabs = document.querySelectorAll('.gallery-tab');
-  tabs.forEach(tab => {
+  document.querySelectorAll('.gallery-tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.gallery-tab').forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
+      });
       tab.classList.add('active');
       tab.setAttribute('aria-selected', 'true');
-      renderGallery(tab.dataset.filter);
+      const filter = tab.getAttribute('data-filter');
+      /* If Supabase gallery is loaded, filter by data-filter attribute directly */
+      if (document.querySelector('#galleryGrid [data-filter]')) {
+        document.querySelectorAll('#galleryGrid .gallery-item').forEach(item => {
+          item.style.display = (filter === 'All' || item.getAttribute('data-filter') === filter) ? '' : 'none';
+        });
+        observeReveal();
+      } else {
+        renderGallery(filter);
+      }
     });
   });
 }
@@ -493,6 +504,9 @@ async function loadSiteSettings() {
 
     const settings = data[0];
 
+    console.log('primary-phone elements:', document.querySelectorAll('.primary-phone').length);
+    console.log('whatsapp-link elements:', document.querySelectorAll('.whatsapp-link').length);
+
     if (settings.primary_phone) {
       document.querySelectorAll('.primary-phone').forEach(el => {
         if (el.tagName === 'A') {
@@ -547,25 +561,32 @@ async function loadGalleryFromSupabase() {
       .limit(30);
 
     console.log('Gallery photos loaded:', data);
-    if (error) {
-      console.error('Gallery error:', error);
-      return;
-    }
-
+    if (error) { console.error('Gallery error:', error); return; }
     if (!data || data.length === 0) return;
 
-    supabaseGallery = data.map((photo, i) => ({
-      id:    photo.id,
-      title: photo.category + ' job',
-      cat:   photo.category.charAt(0).toUpperCase() + photo.category.slice(1),
-      loc:   'Sydney, NSW',
-      size:  i === 0 ? 'size-lg' : '',
-      ph:    `ph-${(i % 10) + 1}`,
-      label: photo.category.toUpperCase() + ' PHOTO',
-      img:   photo.url,
-    }));
+    const grid = document.getElementById('galleryGrid');
+    if (!grid) { console.error('galleryGrid not found'); return; }
 
-    renderGallery('All');
+    grid.innerHTML = '';
+
+    data.forEach((photo, index) => {
+      const cat = photo.category.charAt(0).toUpperCase() + photo.category.slice(1);
+      const item = document.createElement('div');
+      item.className = 'gallery-item reveal';
+      item.setAttribute('data-filter', cat);
+      item.setAttribute('data-delay', (index % 4) + 1);
+      item.innerHTML = `
+        <img class="gallery-item-bg" src="${photo.url}" alt="${cat} job" loading="lazy">
+        <div class="gallery-item-overlay">
+          <div class="gallery-item-cat">${cat}</div>
+        </div>
+      `;
+      grid.appendChild(item);
+    });
+
+    observeReveal();
+    console.log('Gallery rendered:', data.length, 'photos');
+
   } catch (err) {
     console.error('loadGalleryFromSupabase failed:', err);
   }
