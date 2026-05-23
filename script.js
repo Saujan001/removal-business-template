@@ -90,7 +90,8 @@ let filteredGallery = GALLERY;
 
 function renderGallery(filter) {
   currentFilter = filter;
-  filteredGallery = filter === 'All' ? GALLERY : GALLERY.filter(g => g.cat === filter);
+  const source = supabaseGallery || GALLERY;
+  filteredGallery = filter === 'All' ? source : source.filter(g => g.cat === filter);
 
   const grid = document.getElementById('galleryGrid');
   if (!grid) return;
@@ -472,6 +473,72 @@ function observeReveal() {
 }
 
 /* ============================================================
+   Load site settings from Supabase and apply to DOM
+   ============================================================ */
+async function loadSiteSettings() {
+  if (!supabaseClient) return;
+  try {
+    const { data: settings, error } = await supabaseClient
+      .from('site_settings')
+      .select('*')
+      .eq('id', 1)
+      .single();
+    if (error || !settings) return;
+
+    if (settings.primary_phone) {
+      document.querySelectorAll('.primary-phone').forEach(el => {
+        el.textContent = settings.primary_phone;
+        if (el.tagName === 'A') el.href = 'tel:' + settings.primary_phone.replace(/\s/g, '');
+      });
+    }
+    if (settings.whatsapp_phone) {
+      document.querySelectorAll('.whatsapp-link').forEach(el => {
+        el.href = 'https://wa.me/' + settings.whatsapp_phone;
+      });
+    }
+    if (settings.facebook_url) {
+      document.querySelectorAll('.facebook-link').forEach(el => { el.href = settings.facebook_url; });
+    }
+    if (settings.instagram_url) {
+      document.querySelectorAll('.instagram-link').forEach(el => { el.href = settings.instagram_url; });
+    }
+  } catch (e) {
+    console.warn('loadSiteSettings (non-fatal):', e);
+  }
+}
+
+/* ============================================================
+   Load gallery photos from Supabase
+   ============================================================ */
+let supabaseGallery = null;
+
+async function loadGalleryFromSupabase() {
+  if (!supabaseClient) return;
+  try {
+    const { data: photos, error } = await supabaseClient
+      .from('photos')
+      .select('id, url, category')
+      .in('category', ['removals', 'cleaning', 'packing']);
+    if (error || !photos || !photos.length) return;
+
+    supabaseGallery = photos.map((p, i) => ({
+      id:    1000 + i,
+      title: p.category.charAt(0).toUpperCase() + p.category.slice(1),
+      cat:   p.category.charAt(0).toUpperCase() + p.category.slice(1),
+      loc:   'Sydney, NSW',
+      size:  i === 0 ? 'size-lg' : '',
+      ph:    `ph-${(i % 10) + 1}`,
+      label: p.category.toUpperCase() + ' PHOTO',
+      img:   p.url,
+    }));
+
+    renderGallery(currentFilter);
+  } catch (e) {
+    console.warn('loadGalleryFromSupabase (non-fatal):', e);
+  }
+}
+
+/* ============================================================
    Boot
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
@@ -484,4 +551,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initHamburger();
   initScrollSpy();
   observeReveal();
+  loadSiteSettings();
+  loadGalleryFromSupabase();
 });

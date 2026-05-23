@@ -531,27 +531,42 @@ async function loadSettings() {
 document.getElementById('saveBtn').addEventListener('click', async () => {
   const btn = document.getElementById('saveBtn');
   btn.disabled = true; btn.textContent = 'Saving…';
-  try {
-    const { error } = await sb.from('site_settings').update({
-      primary_phone:   document.getElementById('s-phone1').value.trim(),
-      secondary_phone: document.getElementById('s-phone2').value.trim(),
-      email:           document.getElementById('s-email').value.trim(),
-      whatsapp_phone:  document.getElementById('s-whatsapp').value.trim(),
-      location:        document.getElementById('s-address').value.trim(),
-      abn:             document.getElementById('s-abn').value.trim(),
-      facebook_url:    document.getElementById('s-fb').value.trim(),
-      instagram_url:   document.getElementById('s-ig').value.trim(),
-      tiktok_url:      document.getElementById('s-tt').value.trim(),
+
+  const primaryPhone  = document.getElementById('s-phone1').value.trim();
+  const secondaryPhone = document.getElementById('s-phone2').value.trim();
+  const email         = document.getElementById('s-email').value.trim();
+  const whatsapp      = document.getElementById('s-whatsapp').value.trim();
+  const location      = document.getElementById('s-address').value.trim();
+  const abn           = document.getElementById('s-abn').value.trim();
+  const facebook      = document.getElementById('s-fb').value.trim();
+  const instagram     = document.getElementById('s-ig').value.trim();
+  const tiktok        = document.getElementById('s-tt').value.trim();
+
+  const { data, error } = await sb
+    .from('site_settings')
+    .update({
+      primary_phone:   primaryPhone,
+      secondary_phone: secondaryPhone,
+      email:           email,
+      location:        location,
+      instagram_url:   instagram,
+      facebook_url:    facebook,
+      tiktok_url:      tiktok,
+      whatsapp_phone:  whatsapp,
+      abn:             abn,
       logo_url:        savedLogoUrl,
-    }).eq('id', 1);
-    if (error) throw error;
+    })
+    .eq('id', 1);
+
+  if (error) {
+    console.error('Save error:', error);
+    showMsg('settingsMsg', 'er', 'Save failed: ' + error.message);
+  } else {
     showMsg('settingsMsg', 'ok', 'Settings saved successfully.');
-  } catch (e) {
-    showMsg('settingsMsg', 'er', 'Save failed: ' + e.message);
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Settings';
   }
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Settings';
 });
 
 document.getElementById('logoFile').addEventListener('change', async e => {
