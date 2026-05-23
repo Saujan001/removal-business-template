@@ -483,6 +483,7 @@ async function loadSiteSettings() {
       .eq('id', 1)
       .limit(1);
 
+    console.log('Settings loaded:', data);
     if (error) {
       console.error('Settings error:', error);
       return;
@@ -545,6 +546,7 @@ async function loadGalleryFromSupabase() {
       .in('category', ['removals', 'cleaning', 'packing'])
       .limit(30);
 
+    console.log('Gallery photos loaded:', data);
     if (error) {
       console.error('Gallery error:', error);
       return;
