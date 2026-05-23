@@ -30,6 +30,7 @@
     .login-field input:focus { border-color: #C0392B; }
     .login-btn { width: 100%; padding: 13px; background: #C0392B; color: #fff; border: none; cursor: pointer; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 6px; transition: background 160ms; }
     .login-btn:hover { background: #9c2e22; }
+    .login-btn:disabled { background: #555; cursor: not-allowed; }
     .login-err { color: #e74c3c; font-size: 12px; margin-top: 10px; text-align: center; display: none; }
 
     /* ---- App Layout ---- */
@@ -178,11 +179,15 @@
     </div>
     <div class="login-sub">Admin Panel · Restricted Access</div>
     <div class="login-field">
-      <label for="pwInput">Password</label>
-      <input type="password" id="pwInput" placeholder="Enter password" autocomplete="current-password">
+      <label for="loginEmail">Email Address</label>
+      <input type="email" id="loginEmail" placeholder="admin@aamaremoval.com.au" autocomplete="email">
+    </div>
+    <div class="login-field">
+      <label for="loginPw">Password</label>
+      <input type="password" id="loginPw" placeholder="Enter password" autocomplete="current-password">
     </div>
     <button class="login-btn" id="loginBtn">Login</button>
-    <div class="login-err" id="loginErr">Incorrect password — try again.</div>
+    <div class="login-err" id="loginErr">Invalid email or password.</div>
   </div>
 </div>
 
@@ -393,31 +398,55 @@
 <script>
 /* ============================================================
    AAMA Admin Panel — JS
+
+   Supabase RLS policies required:
+   -------------------------------------------------------
+   -- photos table: restrict insert/delete to authenticated users
+   drop policy if exists "Allow public insert photos" on photos;
+   create policy "Allow authenticated insert photos"
+     on photos for insert to authenticated with check (true);
+   drop policy if exists "Allow public delete photos" on photos;
+   create policy "Allow authenticated delete photos"
+     on photos for delete to authenticated using (true);
+   -------------------------------------------------------
    ============================================================ */
-const SUPABASE_URL  = 'https://secdyckujpuwrhylfzqn.supabase.co';
-const SUPABASE_KEY  = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlY2R5Y2t1anB1d3JoeWxmenFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTE4MDYsImV4cCI6MjA5NDk2NzgwNn0.OUO_FgVxPsK9MzL0g5yUAjFIRk2x8dd_SxTZ457xCjc';
-const ADMIN_PW      = 'aama2025admin';
-const BUCKET        = 'aama-photos';
+const SUPABASE_URL = 'https://secdyckujpuwrhylfzqn.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlY2R5Y2t1anB1d3JoeWxmenFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTE4MDYsImV4cCI6MjA5NDk2NzgwNn0.OUO_FgVxPsK9MzL0g5yUAjFIRk2x8dd_SxTZ457xCjc';
+const BUCKET       = 'aama-photos';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ---- Auth ---- */
-(function checkAuth() {
-  if (sessionStorage.getItem('aama_admin') === '1') boot();
+sb.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    boot();
+  } else {
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('adminApp').style.display = 'none';
+  }
+});
+
+(async function initAuth() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) boot();
 })();
 
 document.getElementById('loginBtn').addEventListener('click', tryLogin);
-document.getElementById('pwInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+['loginEmail', 'loginPw'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+});
 
-function tryLogin() {
-  const err = document.getElementById('loginErr');
-  if (document.getElementById('pwInput').value === ADMIN_PW) {
-    sessionStorage.setItem('aama_admin', '1');
-    err.style.display = 'none';
-    boot();
-  } else {
-    err.style.display = 'block';
-  }
+async function tryLogin() {
+  const email = document.getElementById('loginEmail').value.trim();
+  const pw    = document.getElementById('loginPw').value;
+  const err   = document.getElementById('loginErr');
+  const btn   = document.getElementById('loginBtn');
+  err.style.display = 'none';
+  if (!email || !pw) { err.textContent = 'Please enter your email and password.'; err.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  const { error } = await sb.auth.signInWithPassword({ email, password: pw });
+  btn.disabled = false; btn.textContent = 'Login';
+  if (error) { err.textContent = 'Invalid email or password.'; err.style.display = 'block'; }
 }
 
 function boot() {
@@ -426,7 +455,10 @@ function boot() {
   loadSettings();
 }
 
-function logout() { sessionStorage.removeItem('aama_admin'); location.reload(); }
+async function logout() {
+  await sb.auth.signOut();
+  location.reload();
+}
 document.getElementById('logoutHead').addEventListener('click', logout);
 document.getElementById('logoutSide').addEventListener('click', logout);
 

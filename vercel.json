@@ -22,6 +22,7 @@
   ],
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/((?!api/)(?!admin).*)", "destination": "/index.html" }
+    { "source": "/auth", "destination": "/auth.html" },
+    { "source": "/((?!api/)(?!admin)(?!auth).*)", "destination": "/index.html" }
   ]
 }

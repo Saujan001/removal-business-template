@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Set Password — AAMA Admin</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif; background: #0a0a0a; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .card { width: 100%; max-width: 360px; padding: 40px; background: #161616; border: 1px solid rgba(255,255,255,0.08); margin: 20px; }
+    .logo { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 28px; }
+    .logo img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+    .logo-text { color: #fff; font-size: 22px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; }
+    .logo-text span { color: #C0392B; }
+    h1 { color: #fff; font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .sub { color: rgba(255,255,255,0.4); font-size: 12px; text-align: center; margin-bottom: 28px; letter-spacing: 0.04em; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; color: rgba(255,255,255,0.45); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 7px; }
+    .field input { width: 100%; padding: 11px 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; outline: none; font-size: 14px; transition: border-color 160ms; font-family: inherit; }
+    .field input:focus { border-color: #C0392B; }
+    .btn { width: 100%; padding: 13px; background: #C0392B; color: #fff; border: none; cursor: pointer; font-weight: 700; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 6px; transition: background 160ms; font-family: inherit; }
+    .btn:hover { background: #9c2e22; }
+    .btn:disabled { background: #555; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 11px 14px; font-size: 13px; text-align: center; display: none; }
+    .msg.err { background: rgba(231,76,60,0.15); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); display: block; }
+    .msg.ok  { background: rgba(39,174,96,0.15);  color: #27ae60; border: 1px solid rgba(39,174,96,0.3);  display: block; }
+    .loading { color: rgba(255,255,255,0.4); font-size: 13px; text-align: center; padding: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <img src="aama-logo.jpg" alt="AAMA">
+      <div class="logo-text">AA<span>MA</span></div>
+    </div>
+    <div id="loadingState" class="loading">Verifying invite link…</div>
+    <div id="formState" style="display:none">
+      <h1>Set Your Password</h1>
+      <p class="sub">Choose a secure password for your admin account</p>
+      <div class="field">
+        <label for="pw1">New Password</label>
+        <input type="password" id="pw1" placeholder="Min. 8 characters" autocomplete="new-password">
+      </div>
+      <div class="field">
+        <label for="pw2">Confirm Password</label>
+        <input type="password" id="pw2" placeholder="Repeat password" autocomplete="new-password">
+      </div>
+      <button class="btn" id="submitBtn">Set Password &amp; Login</button>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div id="errorState" style="display:none">
+      <h1 style="color:#e74c3c">Invalid Link</h1>
+      <p style="color:rgba(255,255,255,0.45);font-size:13px;text-align:center;margin-top:12px">This invite link is invalid or has expired. Ask the admin to send a new invite.</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = 'https://secdyckujpuwrhylfzqn.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlY2R5Y2t1anB1d3JoeWxmenFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTE4MDYsImV4cCI6MjA5NDk2NzgwNn0.OUO_FgVxPsK9MzL0g5yUAjFIRk2x8dd_SxTZ457xCjc';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function show(id) {
+      ['loadingState','formState','errorState'].forEach(s => {
+        document.getElementById(s).style.display = s === id ? '' : 'none';
+      });
+    }
+
+    function showMsg(type, text) {
+      const el = document.getElementById('msg');
+      el.className = `msg ${type}`;
+      el.textContent = text;
+    }
+
+    /* On load: exchange the token from the URL hash for a session */
+    (async function init() {
+      /* Supabase puts the token in the URL hash as #access_token=...&type=invite */
+      const hash = window.location.hash;
+      if (!hash || (!hash.includes('access_token') && !hash.includes('type=recovery') && !hash.includes('type=invite') && !hash.includes('type=signup'))) {
+        /* No token — check if already signed in */
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) { window.location.replace('/admin'); return; }
+        show('errorState');
+        return;
+      }
+
+      try {
+        /* getSessionFromUrl exchanges the hash token for a live session */
+        const { data, error } = await sb.auth.getSession();
+        /* Also try exchanging explicitly from URL */
+        const hashParams = new URLSearchParams(hash.slice(1));
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+
+        if (accessToken) {
+          const { error: setErr } = await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken || '' });
+          if (setErr) throw setErr;
+        } else if (error) {
+          throw error;
+        }
+        show('formState');
+      } catch (e) {
+        console.error('Auth init error:', e);
+        show('errorState');
+      }
+    })();
+
+    document.getElementById('submitBtn').addEventListener('click', async () => {
+      const pw1 = document.getElementById('pw1').value;
+      const pw2 = document.getElementById('pw2').value;
+      const btn = document.getElementById('submitBtn');
+
+      if (!pw1 || pw1.length < 8) { showMsg('err', 'Password must be at least 8 characters.'); return; }
+      if (pw1 !== pw2) { showMsg('err', 'Passwords do not match.'); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Setting password…';
+
+      try {
+        const { error } = await sb.auth.updateUser({ password: pw1 });
+        if (error) throw error;
+        showMsg('ok', 'Password set! Redirecting to admin…');
+        setTimeout(() => window.location.replace('/admin'), 1500);
+      } catch (e) {
+        showMsg('err', e.message || 'Failed to set password. Try again.');
+        btn.disabled = false;
+        btn.textContent = 'Set Password & Login';
+      }
+    });
+
+    /* Allow Enter key */
+    ['pw1','pw2'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') document.getElementById('submitBtn').click();
+      });
+    });
+  </script>
+</body>
+</html>
