@@ -411,10 +411,10 @@
    -------------------------------------------------------
    ============================================================ */
 const SUPABASE_URL = 'https://secdyckujpuwrhylfzqn.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlY2R5Y2t1anB1d3JoeWxmenFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTE4MDYsImV4cCI6MjA5NDk2NzgwNn0.OUO_FgVxPsK9MzL0g5yUAjFIRk2x8dd_SxTZ457xCjc';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlY2R5Y2t1anB1d3JoeWxmenFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTE4MDYsImV4cCI6MjA5NDk2NzgwNn0.OUO_FgVxPsK9MzL0g5yUAjFIRk2x8dd_SxTZ457xCjc';
 const BUCKET       = 'aama-photos';
 
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 /* ---- Auth ---- */
 sb.auth.onAuthStateChange((event, session) => {
@@ -519,7 +519,7 @@ async function loadSettings() {
     document.getElementById('s-phone2').value   = data.secondary_phone || '';
     document.getElementById('s-email').value    = data.email || '';
     document.getElementById('s-whatsapp').value = data.whatsapp_phone || '';
-    document.getElementById('s-address').value  = data.address || '';
+    document.getElementById('s-address').value  = data.location || '';
     document.getElementById('s-abn').value      = data.abn || '';
     document.getElementById('s-fb').value       = data.facebook_url || '';
     document.getElementById('s-ig').value       = data.instagram_url || '';
@@ -538,7 +538,7 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
       secondary_phone: document.getElementById('s-phone2').value.trim(),
       email:           document.getElementById('s-email').value.trim(),
       whatsapp_phone:  document.getElementById('s-whatsapp').value.trim(),
-      address:         document.getElementById('s-address').value.trim(),
+      location:        document.getElementById('s-address').value.trim(),
       abn:             document.getElementById('s-abn').value.trim(),
       facebook_url:    document.getElementById('s-fb').value.trim(),
       instagram_url:   document.getElementById('s-ig').value.trim(),
