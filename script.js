@@ -472,6 +472,78 @@ function observeReveal() {
 }
 
 /* ============================================================
+   Dynamic settings & photos from Supabase
+   ============================================================ */
+async function loadSiteSettings() {
+  if (!supabaseClient) return;
+  try {
+    const { data } = await supabaseClient.from('site_settings').select('*').eq('id', 1).maybeSingle();
+    if (data) applySettings(data);
+  } catch (e) { console.warn('Settings load (non-fatal):', e); }
+}
+
+function applySettings(s) {
+  const q = (attr, val) => document.querySelectorAll(`[data-dyn="${attr}"]`).forEach(el => {
+    if (el.tagName === 'A' && attr.endsWith('-href')) { el.href = val; }
+    else { el.textContent = val; }
+  });
+
+  if (s.primary_phone) {
+    const digits = s.primary_phone.replace(/\D/g, '').replace(/^0/, '');
+    q('primary-phone-href', `tel:+61${digits}`);
+    q('primary-phone-text', s.primary_phone);
+    /* Update visible text inside call buttons (SVG + text node siblings) */
+    document.querySelectorAll('[data-dyn="primary-phone-href"]').forEach(el => {
+      el.childNodes.forEach(n => {
+        if (n.nodeType === 3 && n.textContent.trim().match(/^Call\s/)) {
+          n.textContent = ` Call ${s.primary_phone}`;
+        }
+      });
+    });
+  }
+  if (s.secondary_phone) {
+    const digits = s.secondary_phone.replace(/\D/g, '').replace(/^0/, '');
+    q('secondary-phone-href', `tel:+61${digits}`);
+    q('secondary-phone-text', s.secondary_phone);
+  }
+  if (s.email) {
+    q('email-href', `mailto:${s.email}`);
+    q('email-text', s.email);
+  }
+  if (s.whatsapp_phone) {
+    q('whatsapp-href', `https://wa.me/${s.whatsapp_phone}`);
+  }
+  if (s.facebook_url)  document.querySelectorAll('[data-dyn="facebook-href"]').forEach(el => { el.href = s.facebook_url; });
+  if (s.instagram_url) document.querySelectorAll('[data-dyn="instagram-href"]').forEach(el => { el.href = s.instagram_url; });
+  if (s.abn)           document.querySelectorAll('[data-dyn="abn"]').forEach(el => { el.textContent = `ABN: ${s.abn}`; });
+  if (s.logo_url)      document.querySelectorAll('[data-dyn="logo-src"]').forEach(el => { el.src = s.logo_url; });
+}
+
+async function loadDynamicPhotos() {
+  if (!supabaseClient) return;
+  try {
+    const { data } = await supabaseClient.from('photos').select('*').order('created_at', { ascending: false });
+    if (!data || !data.length) return;
+
+    const heroPhoto = data.find(p => p.category === 'hero');
+    if (heroPhoto) {
+      const heroImg = document.querySelector('.hero-photo-img');
+      if (heroImg) heroImg.src = heroPhoto.url;
+    }
+
+    const galleryPhotos = data.filter(p => p.category !== 'hero');
+    if (galleryPhotos.length) {
+      GALLERY.length = 0;
+      galleryPhotos.forEach((p, i) => {
+        const cat = p.category.charAt(0).toUpperCase() + p.category.slice(1);
+        GALLERY.push({ id: 2000 + i, title: cat, cat, loc: 'Sydney, NSW', size: i === 0 ? 'size-lg' : '', ph: `ph-db-${i}`, label: `${p.category.toUpperCase()} PHOTO`, img: p.url });
+      });
+      renderGallery(currentFilter);
+    }
+  } catch (e) { console.warn('Photos load (non-fatal):', e); }
+}
+
+/* ============================================================
    Boot
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
@@ -484,4 +556,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initHamburger();
   initScrollSpy();
   observeReveal();
+  loadSiteSettings();
+  loadDynamicPhotos();
 });
