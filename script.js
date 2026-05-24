@@ -81,6 +81,8 @@ function renderServices() {
 let currentFilter = 'All';
 let filteredGallery = GALLERY;
 
+let supabaseGallery = null;
+
 function renderGallery(filter) {
   currentFilter = filter;
   const source = supabaseGallery || GALLERY;
@@ -511,21 +513,26 @@ async function loadGalleryFromSupabase(sb) {
    Boot
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async () => {
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  console.log('Supabase client created:', typeof sb.from);
+  try {
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log('Supabase client created:', typeof sb.from);
 
-  const test = await sb.from('site_settings').select('count').limit(1);
-  console.log('Direct test result:', test);
+    const test = await sb.from('site_settings').select('count').limit(1);
+    console.log('Direct test result:', test);
 
-  renderServices();
-  renderGallery('All');
-  initGalleryTabs();
-  initLightbox();
-  initQuoteModal();
-  initForms();
-  initHamburger();
-  initScrollSpy();
-  observeReveal();
-  await loadSiteSettings(sb);
-  await loadGalleryFromSupabase(sb);
+    renderServices();
+    renderGallery('All');
+    initGalleryTabs();
+    initLightbox();
+    initQuoteModal();
+    initForms();
+    initHamburger();
+    initScrollSpy();
+    observeReveal();
+
+    try { await loadSiteSettings(sb); } catch(err) { console.error('loadSiteSettings error:', err); }
+    try { await loadGalleryFromSupabase(sb); } catch(err) { console.error('loadGalleryFromSupabase error:', err); }
+  } catch(err) {
+    console.error('DOMContentLoaded error:', err);
+  }
 });
