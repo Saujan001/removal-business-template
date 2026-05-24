@@ -478,35 +478,52 @@ function observeReveal() {
   document.querySelectorAll('.reveal:not(.in)').forEach(el => revealObserver.observe(el));
 }
 
-async function loadSiteSettings(sb) {
-  const { data, error } = await sb.from('site_settings').select('*').limit(1);
-  console.log('Settings raw result:', data, error);
-  if (!data || data.length === 0) return;
-  const s = data[0];
-  if (s.primary_phone) document.querySelectorAll('.primary-phone').forEach(el => { el.textContent = s.primary_phone; if (el.tagName === 'A') el.href = 'tel:' + s.primary_phone.replace(/\s/g,''); });
-  if (s.whatsapp_phone) document.querySelectorAll('.whatsapp-link').forEach(el => el.href = 'https://wa.me/' + s.whatsapp_phone);
-  if (s.facebook_url) document.querySelectorAll('.facebook-link').forEach(el => el.href = s.facebook_url);
-  if (s.instagram_url) document.querySelectorAll('.instagram-link').forEach(el => el.href = s.instagram_url);
+const SUPA_HEADERS = {
+  'apikey': SUPABASE_ANON_KEY,
+  'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+  'Content-Type': 'application/json'
+};
+
+async function loadSiteSettings() {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/site_settings?select=*&limit=1', { headers: SUPA_HEADERS });
+    const data = await res.json();
+    console.log('Settings raw result:', data);
+    if (!data || data.length === 0) return;
+    const s = data[0];
+    if (s.primary_phone) document.querySelectorAll('.primary-phone').forEach(el => { el.textContent = s.primary_phone; if (el.tagName === 'A') el.href = 'tel:' + s.primary_phone.replace(/\s/g,''); });
+    if (s.whatsapp_phone) document.querySelectorAll('.whatsapp-link').forEach(el => el.href = 'https://wa.me/' + s.whatsapp_phone);
+    if (s.facebook_url) document.querySelectorAll('.facebook-link').forEach(el => el.href = s.facebook_url);
+    if (s.instagram_url) document.querySelectorAll('.instagram-link').forEach(el => el.href = s.instagram_url);
+    console.log('Settings applied successfully');
+  } catch(err) {
+    console.error('loadSiteSettings error:', err);
+  }
 }
 
-async function loadGalleryFromSupabase(sb) {
-  const { data, error } = await sb.from('photos').select('*').limit(30);
-  console.log('Gallery raw result:', data, error);
-  if (!data || data.length === 0) return;
-  const photos = data.filter(p => ['removals','cleaning','packing'].includes(p.category));
-  if (photos.length === 0) return;
-  const grid = document.getElementById('galleryGrid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  photos.forEach(photo => {
-    const cat = photo.category.charAt(0).toUpperCase() + photo.category.slice(1);
-    const div = document.createElement('div');
-    div.className = 'gallery-item reveal';
-    div.setAttribute('data-filter', cat);
-    div.innerHTML = `<img class="gallery-item-bg" src="${photo.url}" alt="${cat}" loading="lazy" style="width:100%;height:100%;object-fit:cover;"><div class="gallery-item-overlay"><div class="gallery-item-cat">${cat}</div></div>`;
-    grid.appendChild(div);
-  });
-  console.log('Gallery rendered:', photos.length, 'photos');
+async function loadGalleryFromSupabase() {
+  try {
+    const res = await fetch(SUPABASE_URL + '/rest/v1/photos?select=*&limit=30', { headers: SUPA_HEADERS });
+    const data = await res.json();
+    console.log('Gallery raw result:', data);
+    if (!data || data.length === 0) return;
+    const photos = data.filter(p => ['removals','cleaning','packing'].includes(p.category));
+    if (photos.length === 0) return;
+    const grid = document.getElementById('galleryGrid');
+    if (!grid) { console.error('galleryGrid not found'); return; }
+    grid.innerHTML = '';
+    photos.forEach(photo => {
+      const cat = photo.category.charAt(0).toUpperCase() + photo.category.slice(1);
+      const div = document.createElement('div');
+      div.className = 'gallery-item reveal';
+      div.setAttribute('data-filter', cat);
+      div.innerHTML = '<img class="gallery-item-bg" src="' + photo.url + '" alt="' + cat + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;"><div class="gallery-item-overlay"><div class="gallery-item-cat">' + cat + '</div></div>';
+      grid.appendChild(div);
+    });
+    console.log('Gallery rendered:', photos.length, 'photos');
+  } catch(err) {
+    console.error('loadGalleryFromSupabase error:', err);
+  }
 }
 
 /* ============================================================
@@ -517,11 +534,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     console.log('Supabase client created:', typeof sb.from);
 
-    const test = await sb.from('site_settings').select('*').limit(1);
-    console.log('Direct test result:', test);
-
-    try { await loadSiteSettings(sb); } catch(err) { console.error('loadSiteSettings error:', err); }
-    try { await loadGalleryFromSupabase(sb); } catch(err) { console.error('loadGalleryFromSupabase error:', err); }
+    await loadSiteSettings();
+    await loadGalleryFromSupabase();
 
     renderServices();
     renderGallery('All');
