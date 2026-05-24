@@ -319,7 +319,7 @@
           </div>
         </div>
 
-        <button class="btn-p" id="saveBtn">
+        <button type="button" class="btn-p" id="saveBtn">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           Save Settings
         </button>
@@ -530,41 +530,31 @@ async function loadSettings() {
   } catch (e) { console.warn('loadSettings:', e); }
 }
 
-document.getElementById('saveBtn').addEventListener('click', async () => {
+document.getElementById('saveBtn').addEventListener('click', async (e) => {
+  e.preventDefault();
+
   const btn = document.getElementById('saveBtn');
   btn.disabled = true; btn.textContent = 'Saving…';
 
-  const primaryPhone  = document.getElementById('s-phone1').value.trim();
-  const secondaryPhone = document.getElementById('s-phone2').value.trim();
-  const email         = document.getElementById('s-email').value.trim();
-  const whatsapp      = document.getElementById('s-whatsapp').value.trim();
-  const location      = document.getElementById('s-address').value.trim();
-  const abn           = document.getElementById('s-abn').value.trim();
-  const facebook      = document.getElementById('s-fb').value.trim();
-  const instagram     = document.getElementById('s-ig').value.trim();
-  const tiktok        = document.getElementById('s-tt').value.trim();
+  // Read all values immediately before any async call
+  const primary_phone   = document.getElementById('s-phone1').value.trim();
+  const secondary_phone = document.getElementById('s-phone2').value.trim();
+  const email           = document.getElementById('s-email').value.trim();
+  const whatsapp_phone  = document.getElementById('s-whatsapp').value.trim();
+  const location        = document.getElementById('s-address').value.trim();
+  const abn             = document.getElementById('s-abn').value.trim();
+  const facebook_url    = document.getElementById('s-fb').value.trim();
+  const instagram_url   = document.getElementById('s-ig').value.trim();
+  const tiktok_url      = document.getElementById('s-tt').value.trim();
 
-  const updateData = {
-    primary_phone:   primaryPhone,
-    secondary_phone: secondaryPhone,
-    email:           email,
-    location:        location,
-    instagram_url:   instagram,
-    facebook_url:    facebook,
-    tiktok_url:      tiktok,
-    whatsapp_phone:  whatsapp,
-    abn:             abn,
-    logo_url:        savedLogoUrl,
-  };
+  console.log('Values read:', { primary_phone, abn });
 
-  console.log('Saving data:', updateData);
-
-  const { data, error } = await sb
+  const { error } = await sb
     .from('site_settings')
-    .update(updateData)
+    .update({ primary_phone, secondary_phone, email, location, instagram_url, facebook_url, tiktok_url, whatsapp_phone, abn, logo_url: savedLogoUrl })
     .eq('id', 1);
 
-  console.log('Save result error:', error);
+  console.log('Save error:', error);
 
   if (error) {
     console.error('Save error:', error);
