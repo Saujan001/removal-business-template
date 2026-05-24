@@ -517,8 +517,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     console.log('Supabase client created:', typeof sb.from);
 
-    const test = await sb.from('site_settings').select('count').limit(1);
+    const test = await sb.from('site_settings').select('*').limit(1);
     console.log('Direct test result:', test);
+
+    try { await loadSiteSettings(sb); } catch(err) { console.error('loadSiteSettings error:', err); }
+    try { await loadGalleryFromSupabase(sb); } catch(err) { console.error('loadGalleryFromSupabase error:', err); }
 
     renderServices();
     renderGallery('All');
@@ -529,9 +532,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     initHamburger();
     initScrollSpy();
     observeReveal();
-
-    try { await loadSiteSettings(sb); } catch(err) { console.error('loadSiteSettings error:', err); }
-    try { await loadGalleryFromSupabase(sb); } catch(err) { console.error('loadGalleryFromSupabase error:', err); }
   } catch(err) {
     console.error('DOMContentLoaded error:', err);
   }
