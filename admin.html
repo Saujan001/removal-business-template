@@ -544,21 +544,27 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
   const instagram     = document.getElementById('s-ig').value.trim();
   const tiktok        = document.getElementById('s-tt').value.trim();
 
+  const updateData = {
+    primary_phone:   primaryPhone,
+    secondary_phone: secondaryPhone,
+    email:           email,
+    location:        location,
+    instagram_url:   instagram,
+    facebook_url:    facebook,
+    tiktok_url:      tiktok,
+    whatsapp_phone:  whatsapp,
+    abn:             abn,
+    logo_url:        savedLogoUrl,
+  };
+
+  console.log('Saving data:', updateData);
+
   const { data, error } = await sb
     .from('site_settings')
-    .update({
-      primary_phone:   primaryPhone,
-      secondary_phone: secondaryPhone,
-      email:           email,
-      location:        location,
-      instagram_url:   instagram,
-      facebook_url:    facebook,
-      tiktok_url:      tiktok,
-      whatsapp_phone:  whatsapp,
-      abn:             abn,
-      logo_url:        savedLogoUrl,
-    })
+    .update(updateData)
     .eq('id', 1);
+
+  console.log('Save result error:', error);
 
   if (error) {
     console.error('Save error:', error);
