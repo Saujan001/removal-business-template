@@ -54,10 +54,10 @@ function iconSvg(name, size) {
 }
 
 /* ---- Supabase client init ---- */
-let supabaseClient = null;
+let sb = null;
 if (typeof window.supabase !== 'undefined' && SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
   try {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   } catch (e) {
     console.warn('Supabase init failed:', e);
   }
@@ -334,8 +334,8 @@ async function submitQuote(data, formId, successId) {
 
   try {
     /* 1. Save to Supabase */
-    if (supabaseClient) {
-      const { error } = await supabaseClient.from('quote_submissions').insert([data]);
+    if (sb) {
+      const { error } = await sb.from('quote_submissions').insert([data]);
       if (error) console.error('Supabase error:', error);
     }
 
@@ -487,8 +487,9 @@ function observeReveal() {
    Load site settings from Supabase and apply to DOM
    ============================================================ */
 async function loadSiteSettings() {
+  if (!sb) return;
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await sb
       .from('site_settings')
       .select('*')
       .eq('id', 1)
@@ -553,8 +554,9 @@ async function loadSiteSettings() {
 let supabaseGallery = null;
 
 async function loadGalleryFromSupabase() {
+  if (!sb) return;
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await sb
       .from('photos')
       .select('id, url, category')
       .in('category', ['removals', 'cleaning', 'packing'])
