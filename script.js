@@ -487,59 +487,37 @@ async function loadSiteSettings() {
     const { data, error } = await sb
       .from('site_settings')
       .select('*')
-      .eq('id', 1)
       .limit(1);
 
-    console.log('Settings loaded:', data);
-    if (error) {
-      console.error('Settings error:', error);
-      return;
-    }
+    console.log('Settings raw result:', data, error);
 
-    if (!data || data.length === 0) return;
-
+    if (error || !data || data.length === 0) return;
     const settings = data[0];
-
-    console.log('primary-phone elements:', document.querySelectorAll('.primary-phone').length);
-    console.log('whatsapp-link elements:', document.querySelectorAll('.whatsapp-link').length);
 
     if (settings.primary_phone) {
       document.querySelectorAll('.primary-phone').forEach(el => {
-        if (el.tagName === 'A') {
-          el.href = 'tel:' + settings.primary_phone.replace(/\s/g, '');
-          el.textContent = settings.primary_phone;
-        } else {
-          el.textContent = settings.primary_phone;
-        }
+        el.textContent = settings.primary_phone;
+        if (el.tagName === 'A') el.href = 'tel:' + settings.primary_phone.replace(/\s/g, '');
       });
     }
-
     if (settings.whatsapp_phone) {
       document.querySelectorAll('.whatsapp-link').forEach(el => {
         el.href = 'https://wa.me/' + settings.whatsapp_phone;
       });
     }
-
     if (settings.facebook_url) {
       document.querySelectorAll('.facebook-link').forEach(el => {
         el.href = settings.facebook_url;
       });
     }
-
     if (settings.instagram_url) {
       document.querySelectorAll('.instagram-link').forEach(el => {
         el.href = settings.instagram_url;
       });
     }
-
-    if (settings.logo_url) {
-      document.querySelectorAll('.site-logo').forEach(el => {
-        el.src = settings.logo_url;
-      });
-    }
-
+    console.log('Settings loaded:', data);
   } catch (err) {
-    console.error('loadSiteSettings failed:', err);
+    console.error('loadSiteSettings error:', err);
   }
 }
 
@@ -554,26 +532,30 @@ async function loadGalleryFromSupabase() {
     const { data, error } = await sb
       .from('photos')
       .select('id, url, category')
-      .in('category', ['removals', 'cleaning', 'packing'])
       .limit(30);
 
-    console.log('Gallery photos loaded:', data);
-    if (error) { console.error('Gallery error:', error); return; }
-    if (!data || data.length === 0) return;
+    console.log('Gallery raw result:', data, error);
+
+    if (error || !data || data.length === 0) return;
+
+    const galleryPhotos = data.filter(p =>
+      p.category === 'removals' || p.category === 'cleaning' || p.category === 'packing'
+    );
+
+    if (galleryPhotos.length === 0) return;
 
     const grid = document.getElementById('galleryGrid');
     if (!grid) { console.error('galleryGrid not found'); return; }
 
     grid.innerHTML = '';
-
-    data.forEach((photo, index) => {
+    galleryPhotos.forEach((photo, index) => {
       const cat = photo.category.charAt(0).toUpperCase() + photo.category.slice(1);
       const item = document.createElement('div');
       item.className = 'gallery-item reveal';
       item.setAttribute('data-filter', cat);
       item.setAttribute('data-delay', (index % 4) + 1);
       item.innerHTML = `
-        <img class="gallery-item-bg" src="${photo.url}" alt="${cat} job" loading="lazy">
+        <img class="gallery-item-bg" src="${photo.url}" alt="${cat} job" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
         <div class="gallery-item-overlay">
           <div class="gallery-item-cat">${cat}</div>
         </div>
@@ -582,10 +564,10 @@ async function loadGalleryFromSupabase() {
     });
 
     observeReveal();
-    console.log('Gallery rendered:', data.length, 'photos');
+    console.log('Gallery rendered:', galleryPhotos.length, 'photos');
 
   } catch (err) {
-    console.error('loadGalleryFromSupabase failed:', err);
+    console.error('loadGalleryFromSupabase error:', err);
   }
 }
 
