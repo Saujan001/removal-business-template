@@ -506,9 +506,9 @@ async function loadGalleryFromSupabase() {
     const res = await fetch(SUPABASE_URL + '/rest/v1/photos?select=*&limit=30', { headers: SUPA_HEADERS });
     const data = await res.json();
     console.log('Gallery raw result:', data);
-    if (!data || data.length === 0) return;
+    if (!data || data.length === 0) { renderGallery('All'); return; }
     const photos = data.filter(p => ['removals','cleaning','packing'].includes(p.category));
-    if (photos.length === 0) return;
+    if (photos.length === 0) { renderGallery('All'); return; }
     const grid = document.getElementById('galleryGrid');
     if (!grid) { console.error('galleryGrid not found'); return; }
     grid.innerHTML = '';
@@ -538,7 +538,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadGalleryFromSupabase();
 
     renderServices();
-    renderGallery('All');
     initGalleryTabs();
     initLightbox();
     initQuoteModal();
