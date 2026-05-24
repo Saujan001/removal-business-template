@@ -544,6 +544,7 @@ async function loadSiteSettings() {
     if (s.whatsapp_phone) document.querySelectorAll('.whatsapp-link').forEach(el => el.href = 'https://wa.me/' + s.whatsapp_phone);
     if (s.facebook_url) document.querySelectorAll('.facebook-link').forEach(el => el.href = s.facebook_url);
     if (s.instagram_url) document.querySelectorAll('.instagram-link').forEach(el => el.href = s.instagram_url);
+    if (s.abn) { const el = document.getElementById('footerAbn'); if (el) el.textContent = 'ABN: ' + s.abn; }
     console.log('Settings applied successfully');
   } catch(err) {
     console.error('loadSiteSettings error:', err);
