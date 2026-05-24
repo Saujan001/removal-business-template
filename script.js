@@ -512,14 +512,45 @@ async function loadGalleryFromSupabase() {
     const grid = document.getElementById('galleryGrid');
     if (!grid) { console.error('galleryGrid not found'); return; }
     grid.innerHTML = '';
-    photos.forEach(photo => {
+    photos.forEach((photo, i) => {
       const cat = photo.category.charAt(0).toUpperCase() + photo.category.slice(1);
       const div = document.createElement('div');
-      div.className = 'gallery-item reveal';
+
+      let sizeClass = '';
+      if (i % 5 === 0) sizeClass = 'size-lg';
+      else if (i % 5 === 3) sizeClass = 'size-w';
+
+      div.className = 'gallery-item ' + sizeClass + ' reveal';
       div.setAttribute('data-filter', cat);
-      div.innerHTML = '<img class="gallery-item-bg" src="' + photo.url + '" alt="' + cat + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;"><div class="gallery-item-overlay"><div class="gallery-item-cat">' + cat + '</div></div>';
+      div.setAttribute('data-delay', (i % 4) + 1);
+      div.innerHTML = `
+        <img class="gallery-item-bg" src="${photo.url}" alt="${cat}" loading="lazy">
+        <div class="gallery-item-zoom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M11 8v6M8 11h6M20 20l-4-4"></path></svg>
+        </div>
+        <div class="gallery-item-overlay">
+          <div class="gallery-item-cat">${cat}</div>
+        </div>
+      `;
       grid.appendChild(div);
     });
+
+    const fmt = n => String(n).padStart(2, '0');
+    const allCount = photos.length;
+    const removalsCount = photos.filter(p => p.category === 'removals').length;
+    const cleaningCount = photos.filter(p => p.category === 'cleaning').length;
+    const packingCount = photos.filter(p => p.category === 'packing').length;
+
+    const countAll = document.getElementById('countAll');
+    const countRemovals = document.getElementById('countRemovals');
+    const countCleaning = document.getElementById('countCleaning');
+    const countPacking = document.getElementById('countPacking');
+
+    if (countAll) countAll.textContent = fmt(allCount);
+    if (countRemovals) countRemovals.textContent = fmt(removalsCount);
+    if (countCleaning) countCleaning.textContent = fmt(cleaningCount);
+    if (countPacking) countPacking.textContent = fmt(packingCount);
+
     console.log('Gallery rendered:', photos.length, 'photos');
   } catch(err) {
     console.error('loadGalleryFromSupabase error:', err);
