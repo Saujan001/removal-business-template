@@ -506,6 +506,55 @@ function esc(s) {
 }
 
 /* ============================================================
+   FETCH HELPERS — replaces Supabase JS client for data ops
+   ============================================================ */
+async function authToken() {
+  const { data: { session } } = await sb.auth.getSession();
+  return session ? session.access_token : SUPABASE_ANON_KEY;
+}
+
+async function dbHeaders(isWrite) {
+  const token = isWrite ? await authToken() : SUPABASE_ANON_KEY;
+  return {
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': 'application/json',
+    ...(isWrite ? { 'Prefer': 'return=representation' } : {})
+  };
+}
+
+async function storageHeaders(file) {
+  const token = await authToken();
+  return {
+    'apikey': SUPABASE_ANON_KEY,
+    'Authorization': 'Bearer ' + token,
+    'Content-Type': file.type,
+    'x-upsert': 'true'
+  };
+}
+
+function storagePublicUrl(path) {
+  return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
+}
+
+async function storageUpload(path, file) {
+  const headers = await storageHeaders(file);
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+    method: 'POST', headers, body: file
+  });
+  if (!res.ok) { const e = await res.json(); throw new Error(e.message || 'Storage upload failed'); }
+}
+
+async function storageDelete(paths) {
+  const token = await authToken();
+  await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}`, {
+    method: 'DELETE',
+    headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prefixes: paths })
+  });
+}
+
+/* ============================================================
    SETTINGS
    ============================================================ */
 let savedLogoUrl = null;
@@ -515,7 +564,9 @@ async function loadSettings() {
   loaded.settings = true;
   console.log('loadSettings called');
   try {
-    const { data } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&limit=1`, { headers: await dbHeaders(false) });
+    const rows = await res.json();
+    const data = Array.isArray(rows) ? rows[0] : null;
     if (!data) return;
     document.getElementById('s-phone1').value   = data.primary_phone || '';
     document.getElementById('s-phone2').value   = data.secondary_phone || '';
@@ -547,20 +598,23 @@ document.getElementById('saveBtn').addEventListener('click', async (e) => {
   const instagram_url   = document.getElementById('s-ig').value.trim();
   const tiktok_url      = document.getElementById('s-tt').value.trim();
 
+  const updateData = { primary_phone, secondary_phone, email, location, instagram_url, facebook_url, tiktok_url, whatsapp_phone, abn, logo_url: savedLogoUrl };
   console.log('Values read:', { primary_phone, abn });
+  console.log('Saving:', updateData);
 
-  const { error } = await sb
-    .from('site_settings')
-    .update({ primary_phone, secondary_phone, email, location, instagram_url, facebook_url, tiktok_url, whatsapp_phone, abn, logo_url: savedLogoUrl })
-    .eq('id', 1);
-
-  console.log('Save error:', error);
-
-  if (error) {
-    console.error('Save error:', error);
-    showMsg('settingsMsg', 'er', 'Save failed: ' + error.message);
-  } else {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
+      method: 'PATCH',
+      headers: await dbHeaders(true),
+      body: JSON.stringify(updateData)
+    });
+    const result = await res.json();
+    console.log('Save result:', result);
+    if (!res.ok) throw new Error(JSON.stringify(result));
     showMsg('settingsMsg', 'ok', 'Settings saved successfully.');
+  } catch (e) {
+    console.error('Save error:', e);
+    showMsg('settingsMsg', 'er', 'Save failed: ' + e.message);
   }
 
   btn.disabled = false;
@@ -575,12 +629,14 @@ document.getElementById('logoFile').addEventListener('change', async e => {
   try {
     const path = `logo/logo_${Date.now()}.${file.name.split('.').pop()}`;
     setProgress('logoProg', 'logoBar', 55);
-    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file, { upsert: true });
-    if (upErr) throw upErr;
+    await storageUpload(path, file);
     setProgress('logoProg', 'logoBar', 80);
-    const { data: u } = sb.storage.from(BUCKET).getPublicUrl(path);
-    savedLogoUrl = u.publicUrl;
-    await sb.from('site_settings').update({ logo_url: savedLogoUrl }).eq('id', 1);
+    savedLogoUrl = storagePublicUrl(path);
+    await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
+      method: 'PATCH',
+      headers: await dbHeaders(true),
+      body: JSON.stringify({ logo_url: savedLogoUrl })
+    });
     setProgress('logoProg', 'logoBar', 100);
     document.getElementById('logoPreview').src = savedLogoUrl;
     showMsg('logoMsg', 'ok', 'Logo updated.');
@@ -600,8 +656,9 @@ async function loadEnquiries() {
   tbody.innerHTML = '<tr><td colspan="9"><div class="loading"><div class="spin"></div>Loading enquiries…</div></td></tr>';
   cards.innerHTML = '<div class="loading"><div class="spin"></div>Loading…</div>';
   try {
-    const { data, error } = await sb.from('quote_submissions').select('*').order('created_at', { ascending: false });
-    if (error) throw error;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/quote_submissions?select=*&order=created_at.desc`, { headers: await dbHeaders(false) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(JSON.stringify(data));
     allEnqs = data || [];
     renderEnqs(allEnqs);
   } catch (e) {
@@ -663,8 +720,9 @@ let allPhotos = [], heroPhoto = null, gFilter = 'all';
 async function loadPhotos() {
   loaded.photos = true;
   try {
-    const { data, error } = await sb.from('photos').select('*').order('created_at', { ascending: false });
-    if (error) throw error;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?select=*&order=created_at.desc`, { headers: await dbHeaders(false) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(JSON.stringify(data));
     allPhotos = data || [];
     heroPhoto = allPhotos.find(p => p.category === 'hero') || null;
     renderHero(); renderGallery();
@@ -734,18 +792,22 @@ async function uploadPhoto(file, cat, progId, barId, msgId) {
     const ext = file.name.split('.').pop().toLowerCase();
     const path = `${cat}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.${ext}`;
     if (cat === 'hero' && heroPhoto) {
-      if (heroPhoto.storage_path) await sb.storage.from(BUCKET).remove([heroPhoto.storage_path]);
-      await sb.from('photos').delete().eq('id', heroPhoto.id);
+      if (heroPhoto.storage_path) await storageDelete([heroPhoto.storage_path]);
+      await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${heroPhoto.id}`, { method: 'DELETE', headers: await dbHeaders(true) });
     }
     setProgress(progId, barId, 50);
-    const { error: upErr } = await sb.storage.from(BUCKET).upload(path, file);
-    if (upErr) throw upErr;
+    await storageUpload(path, file);
     setProgress(progId, barId, 80);
-    const { data: u } = sb.storage.from(BUCKET).getPublicUrl(path);
-    const { error: dbErr } = await sb.from('photos').insert([{ url: u.publicUrl, category: cat, storage_path: path }]);
-    if (dbErr) throw dbErr;
+    const publicUrl = storagePublicUrl(path);
+    const insRes = await fetch(`${SUPABASE_URL}/rest/v1/photos`, {
+      method: 'POST',
+      headers: await dbHeaders(true),
+      body: JSON.stringify({ url: publicUrl, category: cat, storage_path: path })
+    });
+    if (!insRes.ok) { const e = await insRes.json(); throw new Error(JSON.stringify(e)); }
     setProgress(progId, barId, 100);
     showMsg(msgId, 'ok', 'Photo uploaded successfully.');
+    loaded.photos = false;
     await loadPhotos();
   } catch (e) { showMsg(msgId, 'er', 'Upload failed: ' + e.message); }
   finally { setTimeout(() => setProgress(progId, barId, null), 800); }
@@ -754,9 +816,10 @@ async function uploadPhoto(file, cat, progId, barId, msgId) {
 async function delPhoto(id, path) {
   if (!confirm('Delete this photo?')) return;
   try {
-    if (path) await sb.storage.from(BUCKET).remove([path]);
-    const { error } = await sb.from('photos').delete().eq('id', id);
-    if (error) throw error;
+    if (path) await storageDelete([path]);
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${id}`, { method: 'DELETE', headers: await dbHeaders(true) });
+    if (!res.ok) throw new Error('Delete failed');
+    loaded.photos = false;
     await loadPhotos();
   } catch (e) { alert('Delete failed: ' + e.message); }
 }
