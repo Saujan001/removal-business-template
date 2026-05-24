@@ -55,8 +55,6 @@ function iconSvg(name, size) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 }
 
-/* ---- Supabase client — created inside DOMContentLoaded ---- */
-let sb = null;
 
 /* ============================================================
    Render services grid
@@ -481,8 +479,8 @@ function observeReveal() {
 /* ============================================================
    Load site settings from Supabase and apply to DOM
    ============================================================ */
-async function loadSiteSettings() {
-  if (!sb) return;
+async function loadSiteSettings(sb) {
+  if (!sb) { console.error('sb is null in loadSiteSettings'); return; }
   try {
     const { data, error } = await sb
       .from('site_settings')
@@ -526,8 +524,8 @@ async function loadSiteSettings() {
    ============================================================ */
 let supabaseGallery = null;
 
-async function loadGalleryFromSupabase() {
-  if (!sb) return;
+async function loadGalleryFromSupabase(sb) {
+  if (!sb) { console.error('sb is null in loadGalleryFromSupabase'); return; }
   try {
     const { data, error } = await sb
       .from('photos')
@@ -575,12 +573,10 @@ async function loadGalleryFromSupabase() {
    Boot
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async () => {
-  /* Create Supabase client here so the library is guaranteed loaded */
-  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   console.log('Supabase client created:', typeof sb.from);
 
-  /* Quick connectivity test */
-  const test = await sb.from('photos').select('count').limit(1);
+  const test = await sb.from('site_settings').select('count').limit(1);
   console.log('Direct test result:', test);
 
   renderServices();
@@ -592,6 +588,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   initHamburger();
   initScrollSpy();
   observeReveal();
-  await loadSiteSettings();
-  await loadGalleryFromSupabase();
+  await loadSiteSettings(sb);
+  await loadGalleryFromSupabase(sb);
 });
