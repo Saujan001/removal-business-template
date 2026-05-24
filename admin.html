@@ -452,7 +452,7 @@ async function tryLogin() {
 function boot() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('adminApp').style.display = 'flex';
-  loadSettings();
+  switchTab('settings');
 }
 
 async function logout() {
@@ -511,7 +511,9 @@ function esc(s) {
 let savedLogoUrl = null;
 
 async function loadSettings() {
+  if (document.getElementById('s-abn').value !== '') return;
   loaded.settings = true;
+  console.log('loadSettings called');
   try {
     const { data } = await sb.from('site_settings').select('*').eq('id', 1).maybeSingle();
     if (!data) return;
