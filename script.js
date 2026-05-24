@@ -156,7 +156,6 @@ function openLightbox(id) {
   const label = document.getElementById('lightboxLabel');
   const meta = document.getElementById('lightboxMeta');
 
-  /* Clear previous image */
   const prevImg = inner.querySelector('img');
   if (prevImg) prevImg.remove();
 
@@ -177,6 +176,41 @@ function openLightbox(id) {
   document.getElementById('lightboxClose').focus();
 }
 
+/* Lightbox for dynamic Supabase photos — tracks items by DOM order */
+let dynamicLightboxItems = [];
+let dynamicLightboxIndex = -1;
+
+function openLightboxSrc(src, caption) {
+  const lb = document.getElementById('lightbox');
+  const inner = document.getElementById('lightboxInner');
+  const label = document.getElementById('lightboxLabel');
+  const meta = document.getElementById('lightboxMeta');
+
+  const prevImg = inner.querySelector('img');
+  if (prevImg) prevImg.remove();
+
+  const img = document.createElement('img');
+  img.src = src;
+  img.alt = caption;
+  inner.insertBefore(img, label);
+
+  label.textContent = '';
+  meta.innerHTML = `<strong>${caption}</strong>`;
+
+  lb.classList.add('open');
+  lb.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('lightboxClose').focus();
+}
+
+function lightboxNavDynamic(dir) {
+  if (dynamicLightboxItems.length === 0) return;
+  dynamicLightboxIndex = (dynamicLightboxIndex + dir + dynamicLightboxItems.length) % dynamicLightboxItems.length;
+  const item = dynamicLightboxItems[dynamicLightboxIndex];
+  const img = item.querySelector('.gallery-item-bg');
+  openLightboxSrc(img.src, item.querySelector('.gallery-item-cat')?.textContent || '');
+}
+
 function closeLightbox() {
   const lb = document.getElementById('lightbox');
   lb.classList.remove('open');
@@ -186,6 +220,7 @@ function closeLightbox() {
 }
 
 function lightboxNav(dir) {
+  if (dynamicLightboxItems.length > 0) { lightboxNavDynamic(dir); return; }
   if (currentLightboxId == null) return;
   const idx = filteredGallery.findIndex(g => g.id === currentLightboxId);
   const next = filteredGallery[(idx + dir + filteredGallery.length) % filteredGallery.length];
@@ -217,6 +252,20 @@ function initLightbox() {
     if (e.key === 'ArrowLeft') lightboxNav(-1);
     if (e.key === 'ArrowRight') lightboxNav(1);
   });
+
+  /* Event delegation for dynamically rendered Supabase gallery items */
+  const galleryGrid = document.getElementById('galleryGrid');
+  if (galleryGrid) {
+    galleryGrid.addEventListener('click', e => {
+      const item = e.target.closest('.gallery-item');
+      if (!item) return;
+      const img = item.querySelector('.gallery-item-bg');
+      if (!img) return;
+      dynamicLightboxItems = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
+      dynamicLightboxIndex = dynamicLightboxItems.indexOf(item);
+      openLightboxSrc(img.src, item.querySelector('.gallery-item-cat')?.textContent || '');
+    });
+  }
 }
 
 /* ============================================================
