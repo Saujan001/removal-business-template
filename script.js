@@ -476,97 +476,35 @@ function observeReveal() {
   document.querySelectorAll('.reveal:not(.in)').forEach(el => revealObserver.observe(el));
 }
 
-/* ============================================================
-   Load site settings from Supabase and apply to DOM
-   ============================================================ */
 async function loadSiteSettings(sb) {
-  if (!sb) { console.error('sb is null in loadSiteSettings'); return; }
-  try {
-    const { data, error } = await sb
-      .from('site_settings')
-      .select('*')
-      .limit(1);
-
-    console.log('Settings raw result:', data, error);
-
-    if (error || !data || data.length === 0) return;
-    const settings = data[0];
-
-    if (settings.primary_phone) {
-      document.querySelectorAll('.primary-phone').forEach(el => {
-        el.textContent = settings.primary_phone;
-        if (el.tagName === 'A') el.href = 'tel:' + settings.primary_phone.replace(/\s/g, '');
-      });
-    }
-    if (settings.whatsapp_phone) {
-      document.querySelectorAll('.whatsapp-link').forEach(el => {
-        el.href = 'https://wa.me/' + settings.whatsapp_phone;
-      });
-    }
-    if (settings.facebook_url) {
-      document.querySelectorAll('.facebook-link').forEach(el => {
-        el.href = settings.facebook_url;
-      });
-    }
-    if (settings.instagram_url) {
-      document.querySelectorAll('.instagram-link').forEach(el => {
-        el.href = settings.instagram_url;
-      });
-    }
-    console.log('Settings loaded:', data);
-  } catch (err) {
-    console.error('loadSiteSettings error:', err);
-  }
+  const { data, error } = await sb.from('site_settings').select('*').limit(1);
+  console.log('Settings raw result:', data, error);
+  if (!data || data.length === 0) return;
+  const s = data[0];
+  if (s.primary_phone) document.querySelectorAll('.primary-phone').forEach(el => { el.textContent = s.primary_phone; if (el.tagName === 'A') el.href = 'tel:' + s.primary_phone.replace(/\s/g,''); });
+  if (s.whatsapp_phone) document.querySelectorAll('.whatsapp-link').forEach(el => el.href = 'https://wa.me/' + s.whatsapp_phone);
+  if (s.facebook_url) document.querySelectorAll('.facebook-link').forEach(el => el.href = s.facebook_url);
+  if (s.instagram_url) document.querySelectorAll('.instagram-link').forEach(el => el.href = s.instagram_url);
 }
 
-/* ============================================================
-   Load gallery photos from Supabase
-   ============================================================ */
-let supabaseGallery = null;
-
 async function loadGalleryFromSupabase(sb) {
-  if (!sb) { console.error('sb is null in loadGalleryFromSupabase'); return; }
-  try {
-    const { data, error } = await sb
-      .from('photos')
-      .select('id, url, category')
-      .limit(30);
-
-    console.log('Gallery raw result:', data, error);
-
-    if (error || !data || data.length === 0) return;
-
-    const galleryPhotos = data.filter(p =>
-      p.category === 'removals' || p.category === 'cleaning' || p.category === 'packing'
-    );
-
-    if (galleryPhotos.length === 0) return;
-
-    const grid = document.getElementById('galleryGrid');
-    if (!grid) { console.error('galleryGrid not found'); return; }
-
-    grid.innerHTML = '';
-    galleryPhotos.forEach((photo, index) => {
-      const cat = photo.category.charAt(0).toUpperCase() + photo.category.slice(1);
-      const item = document.createElement('div');
-      item.className = 'gallery-item reveal';
-      item.setAttribute('data-filter', cat);
-      item.setAttribute('data-delay', (index % 4) + 1);
-      item.innerHTML = `
-        <img class="gallery-item-bg" src="${photo.url}" alt="${cat} job" loading="lazy" style="width:100%;height:100%;object-fit:cover;">
-        <div class="gallery-item-overlay">
-          <div class="gallery-item-cat">${cat}</div>
-        </div>
-      `;
-      grid.appendChild(item);
-    });
-
-    observeReveal();
-    console.log('Gallery rendered:', galleryPhotos.length, 'photos');
-
-  } catch (err) {
-    console.error('loadGalleryFromSupabase error:', err);
-  }
+  const { data, error } = await sb.from('photos').select('*').limit(30);
+  console.log('Gallery raw result:', data, error);
+  if (!data || data.length === 0) return;
+  const photos = data.filter(p => ['removals','cleaning','packing'].includes(p.category));
+  if (photos.length === 0) return;
+  const grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  photos.forEach(photo => {
+    const cat = photo.category.charAt(0).toUpperCase() + photo.category.slice(1);
+    const div = document.createElement('div');
+    div.className = 'gallery-item reveal';
+    div.setAttribute('data-filter', cat);
+    div.innerHTML = `<img class="gallery-item-bg" src="${photo.url}" alt="${cat}" loading="lazy" style="width:100%;height:100%;object-fit:cover;"><div class="gallery-item-overlay"><div class="gallery-item-cat">${cat}</div></div>`;
+    grid.appendChild(div);
+  });
+  console.log('Gallery rendered:', photos.length, 'photos');
 }
 
 /* ============================================================
