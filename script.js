@@ -5,6 +5,8 @@
 /* ---- Supabase config — fill these in before deploying ---- */
 const SUPABASE_URL = 'https://secdyckujpuwrhylfzqn.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlY2R5Y2t1anB1d3JoeWxmenFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTE4MDYsImV4cCI6MjA5NDk2NzgwNn0.OUO_FgVxPsK9MzL0g5yUAjFIRk2x8dd_SxTZ457xCjc';
+console.log('Supabase URL:', SUPABASE_URL);
+console.log('Supabase KEY length:', SUPABASE_ANON_KEY ? SUPABASE_ANON_KEY.length : 'MISSING');
 
 /* ---- Business data ---- */
 const SERVICES = [
@@ -53,15 +55,8 @@ function iconSvg(name, size) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
 }
 
-/* ---- Supabase client init ---- */
+/* ---- Supabase client — created inside DOMContentLoaded ---- */
 let sb = null;
-if (typeof window.supabase !== 'undefined' && SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
-  try {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  } catch (e) {
-    console.warn('Supabase init failed:', e);
-  }
-}
 
 /* ============================================================
    Render services grid
@@ -597,7 +592,15 @@ async function loadGalleryFromSupabase() {
 /* ============================================================
    Boot
    ============================================================ */
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+  /* Create Supabase client here so the library is guaranteed loaded */
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  console.log('Supabase client created:', typeof sb.from);
+
+  /* Quick connectivity test */
+  const test = await sb.from('photos').select('count').limit(1);
+  console.log('Direct test result:', test);
+
   renderServices();
   renderGallery('All');
   initGalleryTabs();
@@ -607,6 +610,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initHamburger();
   initScrollSpy();
   observeReveal();
-  loadSiteSettings();
-  loadGalleryFromSupabase();
+  await loadSiteSettings();
+  await loadGalleryFromSupabase();
 });
