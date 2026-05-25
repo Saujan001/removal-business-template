@@ -378,10 +378,26 @@ async function submitQuote(data, formId, successId) {
 
   try {
     /* 1. Save to Supabase */
-    if (sb) {
-      const { error } = await sb.from('quote_submissions').insert([data]);
-      if (error) console.error('Supabase error:', error);
-    }
+    const res = await fetch(SUPABASE_URL + '/rest/v1/quote_submissions', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify({
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
+        service: data.service,
+        moving_from: data.moving_from,
+        moving_to: data.moving_to,
+        preferred_date: data.preferred_date || null,
+        message: data.message || ''
+      })
+    });
+    if (!res.ok) { const err = await res.text(); console.error('Supabase error:', err); }
 
     /* 2. Send email notification via /api/notify */
     try {
@@ -612,9 +628,6 @@ async function loadGalleryFromSupabase() {
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async () => {
   try {
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    console.log('Supabase client created:', typeof sb.from);
-
     await loadSiteSettings();
     await loadGalleryFromSupabase();
 
