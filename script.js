@@ -549,6 +549,13 @@ const SUPA_HEADERS = {
   'Content-Type': 'application/json'
 };
 
+function formatPhone(phone) {
+  if (!phone) return '';
+  const clean = phone.replace(/\s/g, '');
+  if (clean.length === 10) return clean.slice(0,4) + ' ' + clean.slice(4,7) + ' ' + clean.slice(7);
+  return phone;
+}
+
 async function loadSiteSettings() {
   try {
     const res = await fetch(SUPABASE_URL + '/rest/v1/site_settings?select=*&limit=1', { headers: SUPA_HEADERS });
@@ -557,17 +564,17 @@ async function loadSiteSettings() {
     if (!data || data.length === 0) return;
     const s = data[0];
     if (s.primary_phone) {
+      const raw = s.primary_phone.replace(/\s/g, '');
       document.querySelectorAll('.primary-phone').forEach(el => {
-        const tel = 'tel:' + s.primary_phone.replace(/\s/g, '');
-        if (el.tagName === 'A') { el.href = tel; }
-        else { el.textContent = s.primary_phone; }
+        if (el.tagName === 'A') { el.href = 'tel:' + raw; }
+        else { el.textContent = formatPhone(s.primary_phone); }
       });
     }
     if (s.secondary_phone) {
+      const raw = s.secondary_phone.replace(/\s/g, '');
       document.querySelectorAll('.secondary-phone').forEach(el => {
-        const tel = 'tel:' + s.secondary_phone.replace(/\s/g, '');
-        if (el.tagName === 'A') { el.href = tel; }
-        else { el.textContent = s.secondary_phone; }
+        if (el.tagName === 'A') { el.href = 'tel:' + raw; }
+        else { el.textContent = formatPhone(s.secondary_phone); }
       });
     }
     if (s.email) {
