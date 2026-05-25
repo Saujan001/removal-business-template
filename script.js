@@ -565,22 +565,42 @@ async function loadSiteSettings() {
     const s = data[0];
     if (s.primary_phone) {
       const raw = s.primary_phone.replace(/\s/g, '');
+      const formatted = formatPhone(s.primary_phone);
       document.querySelectorAll('.primary-phone').forEach(el => {
-        if (el.tagName === 'A') { el.href = 'tel:' + raw; }
-        else { el.textContent = formatPhone(s.primary_phone); }
+        if (el.tagName === 'A') {
+          el.href = 'tel:' + raw;
+          const target = el.querySelector('.phone-text');
+          if (target) target.textContent = 'Call ' + formatted;
+          else if (!el.querySelector('svg')) el.textContent = formatted;
+        } else {
+          el.textContent = formatted;
+        }
       });
     }
     if (s.secondary_phone) {
       const raw = s.secondary_phone.replace(/\s/g, '');
+      const formatted = formatPhone(s.secondary_phone);
       document.querySelectorAll('.secondary-phone').forEach(el => {
-        if (el.tagName === 'A') { el.href = 'tel:' + raw; }
-        else { el.textContent = formatPhone(s.secondary_phone); }
+        if (el.tagName === 'A') {
+          el.href = 'tel:' + raw;
+          const target = el.querySelector('.phone-text');
+          if (target) target.textContent = formatted;
+          else if (!el.querySelector('svg')) el.textContent = formatted;
+        } else {
+          el.textContent = formatted;
+        }
       });
     }
     if (s.email) {
       document.querySelectorAll('.contact-email').forEach(el => {
-        if (el.tagName === 'A') { el.href = 'mailto:' + s.email; }
-        else { el.textContent = s.email; }
+        if (el.tagName === 'A') {
+          el.href = 'mailto:' + s.email;
+          const target = el.querySelector('.phone-text, .footer-contact-val');
+          if (target) target.textContent = s.email;
+          else if (!el.querySelector('svg')) el.textContent = s.email;
+        } else {
+          el.textContent = s.email;
+        }
       });
     }
     if (s.whatsapp_phone) document.querySelectorAll('.whatsapp-link').forEach(el => el.href = 'https://wa.me/' + s.whatsapp_phone);
