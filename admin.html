@@ -123,6 +123,9 @@
     tr:hover td { background: #fafafa; }
     .td-name { font-weight: 600; color: #111; }
     .td-trunc { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #999; font-size: 12px; }
+    .sortable { cursor: pointer; user-select: none; }
+    .sortable:hover { color: #C0392B; }
+    .sort-icon { font-size: 11px; margin-left: 4px; color: #C0392B; }
     .badge { display: inline-block; padding: 3px 8px; background: rgba(192,57,43,0.1); color: #C0392B; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
     .empty { text-align: center; padding: 40px 20px; color: #ccc; }
     .empty svg { width: 40px; height: 40px; margin: 0 auto 12px; }
@@ -338,8 +341,11 @@
           <table>
             <thead>
               <tr>
-                <th>Date</th><th>Name</th><th>Phone</th><th>Email</th>
-                <th>Service</th><th>From</th><th>To</th><th>Pref. Date</th><th>Message</th>
+                <th class="sortable" data-col="created_at" data-dir="desc">DATE <span class="sort-icon">↓</span></th>
+                <th>Name</th><th>Phone</th><th>Email</th>
+                <th>Service</th><th>From</th><th>To</th>
+                <th class="sortable" data-col="preferred_date" data-dir="asc">PREF. DATE <span class="sort-icon">↕</span></th>
+                <th>Message</th>
               </tr>
             </thead>
             <tbody id="enqTbody"><tr><td colspan="9"><div class="loading"><div class="spin"></div>Loading enquiries…</div></td></tr></tbody>
@@ -654,6 +660,35 @@ document.getElementById('logoFile').addEventListener('change', async e => {
    ENQUIRIES
    ============================================================ */
 let allEnqs = [];
+let currentSort = { col: 'created_at', dir: 'desc' };
+
+function sortEnquiries(col, dir) {
+  return [...allEnqs].sort((a, b) => {
+    const valA = a[col] || '';
+    const valB = b[col] || '';
+    if (dir === 'asc') return valA > valB ? 1 : -1;
+    return valA < valB ? 1 : -1;
+  });
+}
+
+document.querySelectorAll('.sortable').forEach(th => {
+  th.addEventListener('click', () => {
+    const col = th.getAttribute('data-col');
+    const currentDir = th.getAttribute('data-dir');
+    const newDir = currentDir === 'desc' ? 'asc' : 'desc';
+
+    document.querySelectorAll('.sortable').forEach(el => {
+      el.querySelector('.sort-icon').textContent = '↕';
+      el.setAttribute('data-dir', 'asc');
+    });
+
+    th.setAttribute('data-dir', newDir);
+    th.querySelector('.sort-icon').textContent = newDir === 'desc' ? '↓' : '↑';
+    currentSort = { col, dir: newDir };
+
+    renderEnqs(sortEnquiries(col, newDir));
+  });
+});
 
 /* 
 Supabase SQL Editor note to allow authenticated read enquiries:
@@ -722,12 +757,19 @@ function renderEnqs(rows) {
 
 document.getElementById('enqSearch').addEventListener('input', e => {
   const q = e.target.value.toLowerCase();
-  renderEnqs(q ? allEnqs.filter(r =>
+  const filtered = q ? allEnqs.filter(r =>
     (r.name||'').toLowerCase().includes(q) ||
     (r.phone||'').toLowerCase().includes(q) ||
     (r.email||'').toLowerCase().includes(q) ||
     (r.service||'').toLowerCase().includes(q)
-  ) : allEnqs);
+  ) : allEnqs;
+  const sorted = [...filtered].sort((a, b) => {
+    const valA = a[currentSort.col] || '';
+    const valB = b[currentSort.col] || '';
+    if (currentSort.dir === 'asc') return valA > valB ? 1 : -1;
+    return valA < valB ? 1 : -1;
+  });
+  renderEnqs(sorted);
 });
 
 /* ============================================================
