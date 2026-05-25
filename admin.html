@@ -552,11 +552,24 @@ function storagePublicUrl(path) {
 }
 
 async function storageUpload(path, file) {
-  const headers = await storageHeaders(file);
-  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
-    method: 'POST', headers, body: file
-  });
-  if (!res.ok) { const e = await res.json(); throw new Error(e.message || 'Storage upload failed'); }
+  const res = await fetch(
+    SUPABASE_URL + '/storage/v1/object/aama-photos/' + path,
+    {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': file.type,
+        'x-upsert': 'true'
+      },
+      body: file
+    }
+  );
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+  return SUPABASE_URL + '/storage/v1/object/public/aama-photos/' + path;
 }
 
 async function storageDelete(paths) {
