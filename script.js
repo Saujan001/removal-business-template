@@ -22,18 +22,6 @@ const SERVICES = [
   { id: 'carpet',    name: 'Special Carpet Cleaning', desc: 'Deep steam extraction for carpets and rugs. Stains lifted, fibres restored, dry fast.', icon: 'carpet' },
 ];
 
-const GALLERY = [
-  { id: 1,  title: '3-Bedroom Move',    cat: 'Removals', loc: 'Parramatta → Blacktown', size: 'size-lg', ph: 'ph-1', label: 'HOUSEHOLD REMOVAL PHOTO',      img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' },
-  { id: 2,  title: 'Piano Relocation',  cat: 'Removals', loc: 'Westmead',                size: '',        ph: 'ph-2', label: 'PIANO REMOVAL PHOTO',          img: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=900&q=80' },
-  { id: 3,  title: 'Office Move',       cat: 'Removals', loc: 'Sydney CBD',              size: '',        ph: 'ph-6', label: 'OFFICE RELOCATION PHOTO',      img: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80' },
-  { id: 4,  title: 'Bond Clean',        cat: 'Cleaning', loc: 'Liverpool',               size: 'size-w',  ph: 'ph-3', label: 'END OF LEASE CLEANING PHOTO',  img: 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=1200&q=80' },
-  { id: 5,  title: 'Packing Day',       cat: 'Packing',  loc: 'Castle Hill',             size: '',        ph: 'ph-4', label: 'PACKING BOXES PHOTO',          img: 'https://images.unsplash.com/photo-1600518464441-9154a4dea21b?auto=format&fit=crop&w=900&q=80' },
-  { id: 6,  title: 'Interstate Run',    cat: 'Removals', loc: 'Sydney → Melbourne',      size: '',        ph: 'ph-5', label: 'INTERSTATE TRUCK PHOTO',       img: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=900&q=80' },
-  { id: 7,  title: 'Carpet Steam',      cat: 'Cleaning', loc: 'Hurstville',              size: 'size-w',  ph: 'ph-7', label: 'CARPET STEAM CLEANING PHOTO',  img: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=1200&q=80' },
-  { id: 8,  title: 'Furniture Wrap',    cat: 'Packing',  loc: 'Hornsby',                 size: '',        ph: 'ph-8', label: 'FURNITURE WRAPPING PHOTO',     img: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=900&q=80' },
-  { id: 9,  title: 'Studio Move',       cat: 'Removals', loc: 'Bondi Junction',          size: '',        ph: 'ph-9', label: 'STUDIO APARTMENT MOVE PHOTO', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80' },
-  { id: 10, title: 'Rubbish Haul',      cat: 'Removals', loc: 'Penrith',                 size: '',        ph: 'ph-10', label: 'RUBBISH REMOVAL PHOTO',       img: 'https://images.unsplash.com/photo-1530124566582-a618bc2615dc?auto=format&fit=crop&w=900&q=80' },
-];
 
 /* ---- SVG icon paths ---- */
 const ICONS = {
@@ -76,46 +64,6 @@ function renderServices() {
 }
 
 /* ============================================================
-   Render gallery
-   ============================================================ */
-let currentFilter = 'All';
-let filteredGallery = GALLERY;
-
-let supabaseGallery = null;
-
-function renderGallery(filter) {
-  currentFilter = filter;
-  const source = supabaseGallery || GALLERY;
-  filteredGallery = filter === 'All' ? source : source.filter(g => g.cat === filter);
-
-  const grid = document.getElementById('galleryGrid');
-  if (!grid) return;
-
-  grid.innerHTML = filteredGallery.map((g, i) => `
-    <div
-      class="gallery-item ${g.ph} ${g.size} reveal"
-      data-delay="${(i % 4) + 1}"
-      data-id="${g.id}"
-      role="button"
-      tabindex="0"
-      aria-label="View ${g.title} - ${g.loc}"
-    >
-      ${g.img ? `<img class="gallery-item-bg" src="${g.img}" alt="${g.title} in ${g.loc}" loading="lazy" onerror="this.style.display='none'">` : ''}
-      <div class="gallery-item-ph-label">${g.label}</div>
-      <div class="gallery-item-zoom">${iconSvg('zoom', 16)}</div>
-      <div class="gallery-item-overlay">
-        <div class="gallery-item-cat">${g.cat} · ${g.loc}</div>
-        <div class="gallery-item-title">${g.title}</div>
-      </div>
-    </div>
-  `).join('');
-
-  /* Re-observe new elements */
-  observeReveal();
-  bindGalleryClicks();
-}
-
-/* ============================================================
    Gallery filter tabs
    ============================================================ */
 function initGalleryTabs() {
@@ -128,15 +76,10 @@ function initGalleryTabs() {
       tab.classList.add('active');
       tab.setAttribute('aria-selected', 'true');
       const filter = tab.getAttribute('data-filter');
-      /* If Supabase gallery is loaded, filter by data-filter attribute directly */
-      if (document.querySelector('#galleryGrid [data-filter]')) {
-        document.querySelectorAll('#galleryGrid .gallery-item').forEach(item => {
-          item.style.display = (filter === 'All' || item.getAttribute('data-filter') === filter) ? '' : 'none';
-        });
-        observeReveal();
-      } else {
-        renderGallery(filter);
-      }
+      document.querySelectorAll('#galleryGrid .gallery-item').forEach(item => {
+        item.style.display = (filter === 'All' || item.getAttribute('data-filter') === filter) ? '' : 'none';
+      });
+      observeReveal();
     });
   });
 }
@@ -144,37 +87,6 @@ function initGalleryTabs() {
 /* ============================================================
    Lightbox
    ============================================================ */
-let currentLightboxId = null;
-
-function openLightbox(id) {
-  currentLightboxId = id;
-  const item = GALLERY.find(g => g.id === id);
-  if (!item) return;
-
-  const lb = document.getElementById('lightbox');
-  const inner = document.getElementById('lightboxInner');
-  const label = document.getElementById('lightboxLabel');
-  const meta = document.getElementById('lightboxMeta');
-
-  const prevImg = inner.querySelector('img');
-  if (prevImg) prevImg.remove();
-
-  if (item.img) {
-    const img = document.createElement('img');
-    img.src = item.img.replace('w=900', 'w=1600').replace('w=1200', 'w=1600');
-    img.alt = `${item.title} in ${item.loc}`;
-    img.onerror = () => img.remove();
-    inner.insertBefore(img, label);
-  }
-
-  label.textContent = item.label;
-  meta.innerHTML = `<strong>${item.title}</strong> · ${item.cat} · ${item.loc}`;
-
-  lb.classList.add('open');
-  lb.setAttribute('aria-hidden', 'false');
-  document.body.style.overflow = 'hidden';
-  document.getElementById('lightboxClose').focus();
-}
 
 /* Lightbox for dynamic Supabase photos — tracks items by DOM order */
 let dynamicLightboxItems = [];
@@ -220,23 +132,7 @@ function closeLightbox() {
 }
 
 function lightboxNav(dir) {
-  if (dynamicLightboxItems.length > 0) { lightboxNavDynamic(dir); return; }
-  if (currentLightboxId == null) return;
-  const idx = filteredGallery.findIndex(g => g.id === currentLightboxId);
-  const next = filteredGallery[(idx + dir + filteredGallery.length) % filteredGallery.length];
-  openLightbox(next.id);
-}
-
-function bindGalleryClicks() {
-  document.querySelectorAll('.gallery-item').forEach(el => {
-    el.addEventListener('click', () => openLightbox(Number(el.dataset.id)));
-    el.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        openLightbox(Number(el.dataset.id));
-      }
-    });
-  });
+  lightboxNavDynamic(dir);
 }
 
 function initLightbox() {
@@ -619,9 +515,17 @@ async function loadGalleryFromSupabase() {
     const res = await fetch(SUPABASE_URL + '/rest/v1/photos?select=*&limit=30', { headers: SUPA_HEADERS });
     const data = await res.json();
     console.log('Gallery raw result:', data);
-    if (!data || data.length === 0) { renderGallery('All'); return; }
+    if (!data || data.length === 0) {
+      const grid = document.getElementById('galleryGrid');
+      if (grid) grid.innerHTML = '<p style="text-align:center;color:#888;padding:40px">No photos yet.</p>';
+      return;
+    }
     const photos = data.filter(p => ['removals','cleaning','packing'].includes(p.category));
-    if (photos.length === 0) { renderGallery('All'); return; }
+    if (photos.length === 0) {
+      const grid = document.getElementById('galleryGrid');
+      if (grid) grid.innerHTML = '<p style="text-align:center;color:#888;padding:40px">No photos yet.</p>';
+      return;
+    }
     const grid = document.getElementById('galleryGrid');
     if (!grid) { console.error('galleryGrid not found'); return; }
     grid.innerHTML = '';
