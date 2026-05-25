@@ -405,11 +405,19 @@
    drop policy if exists "Allow public insert photos" on photos;
    create policy "Allow authenticated insert photos"
      on photos for insert to authenticated with check (true);
-   drop policy if exists "Allow public delete photos" on photos;
-   create policy "Allow authenticated delete photos"
-     on photos for delete to authenticated using (true);
-   -------------------------------------------------------
-   ============================================================ */
+    drop policy if exists "Allow public delete photos" on photos;
+    create policy "Allow authenticated delete photos"
+      on photos for delete to authenticated using (true);
+
+    -- quote_submissions table SELECT policy for authenticated users:
+    /*
+    create policy if not exists 'Allow authenticated read enquiries'
+    on quote_submissions for select
+    to authenticated
+    using (true);
+    */
+    -------------------------------------------------------
+    ============================================================ */
 const SUPABASE_URL = 'https://secdyckujpuwrhylfzqn.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNlY2R5Y2t1anB1d3JoeWxmenFuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkzOTE4MDYsImV4cCI6MjA5NDk2NzgwNn0.OUO_FgVxPsK9MzL0g5yUAjFIRk2x8dd_SxTZ457xCjc';
 const BUCKET       = 'aama-photos';
@@ -649,6 +657,13 @@ document.getElementById('logoFile').addEventListener('change', async e => {
    ============================================================ */
 let allEnqs = [];
 
+/* 
+Supabase SQL Editor note to allow authenticated read enquiries:
+create policy if not exists 'Allow authenticated read enquiries'
+on quote_submissions for select
+to authenticated
+using (true);
+*/
 async function loadEnquiries() {
   loaded.enquiries = true;
   const tbody = document.getElementById('enqTbody');
@@ -656,10 +671,15 @@ async function loadEnquiries() {
   tbody.innerHTML = '<tr><td colspan="9"><div class="loading"><div class="spin"></div>Loading enquiries…</div></td></tr>';
   cards.innerHTML = '<div class="loading"><div class="spin"></div>Loading…</div>';
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/quote_submissions?select=*&order=created_at.desc`, { headers: await dbHeaders() });
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/quote_submissions?order=created_at.desc',
+      { headers: await dbHeaders() }
+    );
     const data = await res.json();
+    console.log('Enquiries raw:', data);
     if (!res.ok) throw new Error(JSON.stringify(data));
     allEnqs = data || [];
+    console.log('Enquiries result:', data);
     renderEnqs(allEnqs);
   } catch (e) {
     tbody.innerHTML = `<tr><td colspan="9" style="color:#e74c3c;padding:16px">Error: ${esc(e.message)}</td></tr>`;
