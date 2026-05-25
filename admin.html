@@ -509,17 +509,19 @@ function esc(s) {
    FETCH HELPERS — replaces Supabase JS client for data ops
    ============================================================ */
 async function authToken() {
-  const { data: { session } } = await sb.auth.getSession();
-  return session ? session.access_token : SUPABASE_ANON_KEY;
+  return new Promise((resolve) => {
+    sb.auth.getSession().then(({ data }) => {
+      resolve(data?.session?.access_token || SUPABASE_ANON_KEY);
+    });
+  });
 }
 
-async function dbHeaders(isWrite) {
-  const token = isWrite ? await authToken() : SUPABASE_ANON_KEY;
+async function dbHeaders() {
+  const token = await authToken();
   return {
     'apikey': SUPABASE_ANON_KEY,
     'Authorization': 'Bearer ' + token,
-    'Content-Type': 'application/json',
-    ...(isWrite ? { 'Prefer': 'return=representation' } : {})
+    'Content-Type': 'application/json'
   };
 }
 
@@ -564,7 +566,7 @@ async function loadSettings() {
   loaded.settings = true;
   console.log('loadSettings called');
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&limit=1`, { headers: await dbHeaders(false) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&limit=1`, { headers: await dbHeaders() });
     const rows = await res.json();
     const data = Array.isArray(rows) ? rows[0] : null;
     if (!data) return;
@@ -605,7 +607,7 @@ document.getElementById('saveBtn').addEventListener('click', async (e) => {
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
       method: 'PATCH',
-      headers: await dbHeaders(true),
+      headers: await dbHeaders(),
       body: JSON.stringify(updateData)
     });
     const result = await res.json();
@@ -634,7 +636,7 @@ document.getElementById('logoFile').addEventListener('change', async e => {
     savedLogoUrl = storagePublicUrl(path);
     await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
       method: 'PATCH',
-      headers: await dbHeaders(true),
+      headers: await dbHeaders(),
       body: JSON.stringify({ logo_url: savedLogoUrl })
     });
     setProgress('logoProg', 'logoBar', 100);
@@ -656,7 +658,7 @@ async function loadEnquiries() {
   tbody.innerHTML = '<tr><td colspan="9"><div class="loading"><div class="spin"></div>Loading enquiries…</div></td></tr>';
   cards.innerHTML = '<div class="loading"><div class="spin"></div>Loading…</div>';
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/quote_submissions?select=*&order=created_at.desc`, { headers: await dbHeaders(false) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/quote_submissions?select=*&order=created_at.desc`, { headers: await dbHeaders() });
     const data = await res.json();
     if (!res.ok) throw new Error(JSON.stringify(data));
     allEnqs = data || [];
@@ -720,7 +722,7 @@ let allPhotos = [], heroPhoto = null, gFilter = 'all';
 async function loadPhotos() {
   loaded.photos = true;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?select=*&order=created_at.desc`, { headers: await dbHeaders(false) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?select=*&order=created_at.desc`, { headers: await dbHeaders() });
     const data = await res.json();
     if (!res.ok) throw new Error(JSON.stringify(data));
     allPhotos = data || [];
@@ -793,7 +795,7 @@ async function uploadPhoto(file, cat, progId, barId, msgId) {
     const path = `${cat}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.${ext}`;
     if (cat === 'hero' && heroPhoto) {
       if (heroPhoto.storage_path) await storageDelete([heroPhoto.storage_path]);
-      await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${heroPhoto.id}`, { method: 'DELETE', headers: await dbHeaders(true) });
+      await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${heroPhoto.id}`, { method: 'DELETE', headers: await dbHeaders() });
     }
     setProgress(progId, barId, 50);
     await storageUpload(path, file);
@@ -801,7 +803,7 @@ async function uploadPhoto(file, cat, progId, barId, msgId) {
     const publicUrl = storagePublicUrl(path);
     const insRes = await fetch(`${SUPABASE_URL}/rest/v1/photos`, {
       method: 'POST',
-      headers: await dbHeaders(true),
+      headers: await dbHeaders(),
       body: JSON.stringify({ url: publicUrl, category: cat, storage_path: path })
     });
     if (!insRes.ok) { const e = await insRes.json(); throw new Error(JSON.stringify(e)); }
@@ -817,7 +819,7 @@ async function delPhoto(id, path) {
   if (!confirm('Delete this photo?')) return;
   try {
     if (path) await storageDelete([path]);
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${id}`, { method: 'DELETE', headers: await dbHeaders(true) });
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${id}`, { method: 'DELETE', headers: await dbHeaders() });
     if (!res.ok) throw new Error('Delete failed');
     loaded.photos = false;
     await loadPhotos();
