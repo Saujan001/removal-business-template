@@ -410,12 +410,10 @@
       on photos for delete to authenticated using (true);
 
     -- quote_submissions table SELECT policy for authenticated users:
-    /*
     create policy if not exists 'Allow authenticated read enquiries'
     on quote_submissions for select
     to authenticated
     using (true);
-    */
     -------------------------------------------------------
     ============================================================ */
 const SUPABASE_URL = 'https://secdyckujpuwrhylfzqn.supabase.co';
