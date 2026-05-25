@@ -556,10 +556,30 @@ async function loadSiteSettings() {
     console.log('Settings raw result:', data);
     if (!data || data.length === 0) return;
     const s = data[0];
-    if (s.primary_phone) document.querySelectorAll('.primary-phone').forEach(el => { el.textContent = s.primary_phone; if (el.tagName === 'A') el.href = 'tel:' + s.primary_phone.replace(/\s/g,''); });
+    if (s.primary_phone) {
+      document.querySelectorAll('.primary-phone').forEach(el => {
+        const tel = 'tel:' + s.primary_phone.replace(/\s/g, '');
+        if (el.tagName === 'A') { el.href = tel; }
+        else { el.textContent = s.primary_phone; }
+      });
+    }
+    if (s.secondary_phone) {
+      document.querySelectorAll('.secondary-phone').forEach(el => {
+        const tel = 'tel:' + s.secondary_phone.replace(/\s/g, '');
+        if (el.tagName === 'A') { el.href = tel; }
+        else { el.textContent = s.secondary_phone; }
+      });
+    }
+    if (s.email) {
+      document.querySelectorAll('.contact-email').forEach(el => {
+        if (el.tagName === 'A') { el.href = 'mailto:' + s.email; }
+        else { el.textContent = s.email; }
+      });
+    }
     if (s.whatsapp_phone) document.querySelectorAll('.whatsapp-link').forEach(el => el.href = 'https://wa.me/' + s.whatsapp_phone);
     if (s.facebook_url) document.querySelectorAll('.facebook-link').forEach(el => el.href = s.facebook_url);
     if (s.instagram_url) document.querySelectorAll('.instagram-link').forEach(el => el.href = s.instagram_url);
+    if (s.tiktok_url) document.querySelectorAll('.tiktok-link').forEach(el => el.href = s.tiktok_url);
     if (s.abn) { const el = document.getElementById('footerAbn'); if (el) el.textContent = 'ABN: ' + s.abn; }
     console.log('Settings applied successfully');
   } catch(err) {
