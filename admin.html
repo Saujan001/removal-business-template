@@ -657,23 +657,28 @@ document.getElementById('saveBtn').addEventListener('click', async (e) => {
 document.getElementById('logoFile').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
+  console.log('Logo file selected:', file.name, file.size);
   if (file.size > 2 * 1024 * 1024) { showMsg('logoMsg', 'er', 'File must be under 2MB.'); return; }
   setProgress('logoProg', 'logoBar', 30);
   try {
     const path = `logo/logo_${Date.now()}.${file.name.split('.').pop()}`;
+    console.log('Logo upload starting...');
     setProgress('logoProg', 'logoBar', 55);
-    await storageUpload(path, file);
+    const uploadRes = await storageUpload(path, file);
+    console.log('Logo upload result:', uploadRes);
     setProgress('logoProg', 'logoBar', 80);
     savedLogoUrl = storagePublicUrl(path);
-    await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
+    console.log('Logo URL saved:', savedLogoUrl);
+    const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {
       method: 'PATCH',
       headers: await dbHeaders(),
       body: JSON.stringify({ logo_url: savedLogoUrl })
     });
+    console.log('Logo site_settings PATCH status:', patchRes.status);
     setProgress('logoProg', 'logoBar', 100);
     document.getElementById('logoPreview').src = savedLogoUrl;
     showMsg('logoMsg', 'ok', 'Logo updated.');
-  } catch (e) { showMsg('logoMsg', 'er', 'Upload failed: ' + e.message); }
+  } catch (e) { console.error('Logo upload error:', e); showMsg('logoMsg', 'er', 'Upload failed: ' + e.message); }
   finally { setTimeout(() => setProgress('logoProg', 'logoBar', null), 800); }
 });
 

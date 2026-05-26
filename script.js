@@ -504,6 +504,11 @@ async function loadSiteSettings() {
     if (s.instagram_url) document.querySelectorAll('.instagram-link').forEach(el => el.href = s.instagram_url);
     if (s.tiktok_url) document.querySelectorAll('.tiktok-link').forEach(el => el.href = s.tiktok_url);
     if (s.abn) { const el = document.getElementById('footerAbn'); if (el) el.textContent = 'ABN: ' + s.abn; }
+    if (s.logo_url) {
+      document.querySelectorAll('.site-logo, .nav-logo, img[alt*="AAMA"], img[alt*="logo"]').forEach(el => {
+        el.src = s.logo_url;
+      });
+    }
     console.log('Settings applied successfully');
   } catch(err) {
     console.error('loadSiteSettings error:', err);
