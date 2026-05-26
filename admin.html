@@ -181,24 +181,39 @@
       <div class="login-logo-text">AA<span>MA</span></div>
     </div>
     <div class="login-sub">Admin Panel · Restricted Access</div>
-    <div class="login-field">
-      <label for="loginEmail">Email Address</label>
-      <input type="email" id="loginEmail" placeholder="admin@aamaremoval.com.au" autocomplete="email">
-    </div>
-    <div class="login-field">
-      <label for="loginPw">Password</label>
-      <div style="position:relative">
-        <input type="password" id="loginPw" placeholder="Enter password" autocomplete="current-password" style="width:100%;padding-right:44px">
-        <button type="button" id="togglePassword" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#888;padding:0;display:flex;align-items:center">
-          <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
-        </button>
+    <div id="loginForm">
+      <div class="login-field">
+        <label for="loginEmail">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="admin@aamaremoval.com.au" autocomplete="email">
       </div>
+      <div class="login-field">
+        <label for="loginPw">Password</label>
+        <div style="position:relative">
+          <input type="password" id="loginPw" placeholder="Enter password" autocomplete="current-password" style="width:100%;padding-right:44px">
+          <button type="button" id="togglePassword" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#888;padding:0;display:flex;align-items:center">
+            <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button class="login-btn" id="loginBtn">Login</button>
+      <div class="login-err" id="loginErr">Invalid email or password.</div>
+      <p style="text-align:center;margin-top:12px;font-size:13px">
+        <a href="#" id="forgotPasswordLink" style="color:#C0392B;text-decoration:none">Forgot Password?</a>
+      </p>
     </div>
-    <button class="login-btn" id="loginBtn">Login</button>
-    <div class="login-err" id="loginErr">Invalid email or password.</div>
+    <div id="forgotPasswordForm" style="display:none">
+      <h3 style="text-align:center;margin-bottom:16px;font-size:18px">Reset Password</h3>
+      <p style="text-align:center;font-size:13px;color:#666;margin-bottom:20px">Enter your email and we will send you a reset link.</p>
+      <input type="email" id="resetEmail" placeholder="Your email address" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;font-size:14px;box-sizing:border-box;margin-bottom:12px">
+      <button type="button" id="sendResetBtn" style="width:100%;padding:13px;background:#C0392B;color:white;border:none;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer">Send Reset Link</button>
+      <p style="text-align:center;margin-top:12px;font-size:13px">
+        <a href="#" id="backToLoginLink" style="color:#C0392B;text-decoration:none">Back to Login</a>
+      </p>
+      <p id="resetMsg" style="text-align:center;font-size:13px;margin-top:12px;display:none"></p>
+    </div>
   </div>
 </div>
 
@@ -958,6 +973,45 @@ document.getElementById('togglePassword').addEventListener('click', () => {
   } else {
     input.type = 'password';
     icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+  }
+});
+
+document.getElementById('forgotPasswordLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('forgotPasswordForm').style.display = 'block';
+});
+
+document.getElementById('backToLoginLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('forgotPasswordForm').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('resetMsg').style.display = 'none';
+});
+
+document.getElementById('sendResetBtn').addEventListener('click', async () => {
+  const email = document.getElementById('resetEmail').value.trim();
+  const msg = document.getElementById('resetMsg');
+  if (!email) {
+    msg.style.display = 'block';
+    msg.style.color = '#C0392B';
+    msg.textContent = 'Please enter your email address.';
+    return;
+  }
+  document.getElementById('sendResetBtn').textContent = 'Sending...';
+  document.getElementById('sendResetBtn').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin + '/auth'
+  });
+  document.getElementById('sendResetBtn').textContent = 'Send Reset Link';
+  document.getElementById('sendResetBtn').disabled = false;
+  msg.style.display = 'block';
+  if (error) {
+    msg.style.color = '#C0392B';
+    msg.textContent = 'Error: ' + error.message;
+  } else {
+    msg.style.color = '#085041';
+    msg.textContent = 'Reset link sent! Check your email.';
   }
 });
 </script>
