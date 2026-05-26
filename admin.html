@@ -864,9 +864,11 @@ async function uploadPhoto(file, cat, progId, barId, msgId) {
   try {
     const ext = file.name.split('.').pop().toLowerCase();
     const path = `${cat}/${Date.now()}_${Math.random().toString(36).slice(2,6)}.${ext}`;
-    if (cat === 'hero' && heroPhoto) {
-      if (heroPhoto.storage_path) await storageDelete([heroPhoto.storage_path]);
-      await fetch(`${SUPABASE_URL}/rest/v1/photos?id=eq.${heroPhoto.id}`, { method: 'DELETE', headers: await dbHeaders() });
+    if (cat === 'hero') {
+      await fetch(
+        SUPABASE_URL + '/rest/v1/photos?category=eq.hero',
+        { method: 'DELETE', headers: await dbHeaders() }
+      );
     }
     setProgress(progId, barId, 50);
     await storageUpload(path, file);
