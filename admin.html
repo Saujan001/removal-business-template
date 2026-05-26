@@ -661,6 +661,22 @@ document.getElementById('logoFile').addEventListener('change', async e => {
   if (file.size > 2 * 1024 * 1024) { showMsg('logoMsg', 'er', 'File must be under 2MB.'); return; }
   setProgress('logoProg', 'logoBar', 30);
   try {
+    const settingsRes = await fetch(
+      SUPABASE_URL + '/rest/v1/site_settings?id=eq.1&select=logo_url',
+      { headers: await dbHeaders() }
+    );
+    const settings = await settingsRes.json();
+    const oldLogoUrl = settings[0]?.logo_url;
+    if (oldLogoUrl) {
+      const storagePath = oldLogoUrl.split('/aama-photos/')[1];
+      if (storagePath) {
+        const delRes = await fetch(
+          SUPABASE_URL + '/storage/v1/object/aama-photos/' + storagePath,
+          { method: 'DELETE', headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + SUPABASE_ANON_KEY } }
+        );
+        console.log('Old logo deleted from storage:', delRes.status);
+      }
+    }
     const path = `logo/logo_${Date.now()}.${file.name.split('.').pop()}`;
     console.log('Logo upload starting...');
     setProgress('logoProg', 'logoBar', 55);
