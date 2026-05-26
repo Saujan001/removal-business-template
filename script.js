@@ -512,7 +512,7 @@ async function loadSiteSettings() {
 
 async function loadGalleryFromSupabase() {
   try {
-    const res = await fetch(SUPABASE_URL + '/rest/v1/photos?select=*&limit=30', { headers: SUPA_HEADERS });
+    const res = await fetch(SUPABASE_URL + '/rest/v1/photos?category=neq.hero&order=created_at.desc&limit=30', { headers: SUPA_HEADERS });
     const data = await res.json();
     console.log('Gallery raw result:', data);
     if (!data || data.length === 0) {
@@ -591,7 +591,10 @@ async function loadHeroPhoto() {
     const heroImg = document.querySelector('.hero-photo-img');
     console.log('Hero photo URL:', heroUrl);
     console.log('Hero element found:', heroImg);
-    if (heroImg) heroImg.src = heroUrl;
+    if (heroImg) {
+      heroImg.src = heroUrl;
+      heroImg.removeAttribute('style');
+    }
   } catch(err) {
     console.error('loadHeroPhoto error:', err);
   }
