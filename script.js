@@ -119,8 +119,8 @@ function lightboxNavDynamic(dir) {
   if (dynamicLightboxItems.length === 0) return;
   dynamicLightboxIndex = (dynamicLightboxIndex + dir + dynamicLightboxItems.length) % dynamicLightboxItems.length;
   const item = dynamicLightboxItems[dynamicLightboxIndex];
-  const img = item.querySelector('.gallery-item-bg');
-  openLightboxSrc(img.src, item.querySelector('.gallery-item-cat')?.textContent || '');
+  const fullSrc = item.getAttribute('data-full-src');
+  openLightboxSrc(fullSrc, item.querySelector('.gallery-item-cat')?.textContent || '');
 }
 
 function closeLightbox() {
@@ -155,11 +155,11 @@ function initLightbox() {
     galleryGrid.addEventListener('click', e => {
       const item = e.target.closest('.gallery-item');
       if (!item) return;
-      const img = item.querySelector('.gallery-item-bg');
-      if (!img) return;
+      const fullSrc = item.getAttribute('data-full-src');
+      if (!fullSrc) return;
       dynamicLightboxItems = Array.from(galleryGrid.querySelectorAll('.gallery-item'));
       dynamicLightboxIndex = dynamicLightboxItems.indexOf(item);
-      openLightboxSrc(img.src, item.querySelector('.gallery-item-cat')?.textContent || '');
+      openLightboxSrc(fullSrc, item.querySelector('.gallery-item-cat')?.textContent || '');
     });
   }
 }
@@ -540,6 +540,7 @@ async function loadGalleryFromSupabase() {
       div.className = 'gallery-item ' + sizeClass + ' reveal';
       div.setAttribute('data-filter', cat);
       div.setAttribute('data-delay', (i % 4) + 1);
+      div.setAttribute('data-full-src', photo.url);
       div.innerHTML = `
         <img class="gallery-item-bg" src="${photo.url}" alt="${cat}" loading="lazy">
         <div class="gallery-item-zoom">
@@ -577,9 +578,27 @@ async function loadGalleryFromSupabase() {
 /* ============================================================
    Boot
    ============================================================ */
+async function loadHeroPhoto() {
+  try {
+    const res = await fetch(
+      SUPABASE_URL + '/rest/v1/photos?category=eq.hero&limit=1',
+      { headers: SUPA_HEADERS }
+    );
+    const data = await res.json();
+    console.log('Hero photo:', data);
+    if (!data || data.length === 0) return;
+    const heroUrl = data[0].url;
+    const heroImg = document.querySelector('.hero-photo-img');
+    if (heroImg) heroImg.src = heroUrl;
+  } catch(err) {
+    console.error('loadHeroPhoto error:', err);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   try {
     await loadSiteSettings();
+    await loadHeroPhoto();
     await loadGalleryFromSupabase();
 
     renderServices();
