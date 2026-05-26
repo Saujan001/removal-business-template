@@ -589,6 +589,8 @@ async function loadHeroPhoto() {
     if (!data || data.length === 0) return;
     const heroUrl = data[0].url;
     const heroImg = document.querySelector('.hero-photo-img');
+    console.log('Hero photo URL:', heroUrl);
+    console.log('Hero element found:', heroImg);
     if (heroImg) heroImg.src = heroUrl;
   } catch(err) {
     console.error('loadHeroPhoto error:', err);
