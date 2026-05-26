@@ -581,19 +581,20 @@ async function loadGalleryFromSupabase() {
 async function loadHeroPhoto() {
   try {
     const res = await fetch(
-      SUPABASE_URL + '/rest/v1/photos?category=eq.hero&limit=1',
+      SUPABASE_URL + '/rest/v1/photos?category=eq.hero&limit=1&order=created_at.desc',
       { headers: SUPA_HEADERS }
     );
     const data = await res.json();
-    console.log('Hero photo:', data);
     if (!data || data.length === 0) return;
     const heroUrl = data[0].url;
-    const heroImg = document.querySelector('.hero-photo-img');
     console.log('Hero photo URL:', heroUrl);
-    console.log('Hero element found:', heroImg);
+    const heroImg = document.querySelector('.hero-photo-img');
+    console.log('Hero img:', heroImg);
     if (heroImg) {
-      heroImg.src = heroUrl;
+      heroImg.onerror = null;
       heroImg.removeAttribute('style');
+      heroImg.src = heroUrl;
+      heroImg.style.display = 'block';
     }
   } catch(err) {
     console.error('loadHeroPhoto error:', err);
