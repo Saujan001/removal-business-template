@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /auth
+Sitemap: https://aama-website-nine.vercel.app/sitemap.xml
