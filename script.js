@@ -499,7 +499,11 @@ async function loadSiteSettings() {
         }
       });
     }
-    if (s.whatsapp_phone) document.querySelectorAll('.whatsapp-link').forEach(el => el.href = 'https://wa.me/' + s.whatsapp_phone);
+    if (s.whatsapp_phone) {
+      let waNumber = s.whatsapp_phone.replace(/\s/g, '').replace(/[^0-9]/g, '');
+      if (waNumber.startsWith('0')) waNumber = '61' + waNumber.slice(1);
+      document.querySelectorAll('.whatsapp-link').forEach(el => { el.href = 'https://wa.me/' + waNumber; });
+    }
     if (s.facebook_url) document.querySelectorAll('.facebook-link').forEach(el => el.href = s.facebook_url);
     if (s.instagram_url) document.querySelectorAll('.instagram-link').forEach(el => el.href = s.instagram_url);
     if (s.tiktok_url) document.querySelectorAll('.tiktok-link').forEach(el => el.href = s.tiktok_url);
