@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git commit -m ' *)",
+      "Bash(zcat /Users/saujan/.claude/projects/-Users-saujan-Desktop-Antigravity-1-Aama-Removals/33b46d7b-5ac8-4dc4-af03-2f69b9f709de/tool-results/webfetch-1779514649704-f3ctw9.bin)",
+      "Bash(xxd /Users/saujan/.claude/projects/-Users-saujan-Desktop-Antigravity-1-Aama-Removals/33b46d7b-5ac8-4dc4-af03-2f69b9f709de/tool-results/webfetch-1779514649704-f3ctw9.bin)",
+      "Bash(mkdir -p /tmp/aama_design)",
+      "Bash(cp /Users/saujan/.claude/projects/-Users-saujan-Desktop-Antigravity-1-Aama-Removals/33b46d7b-5ac8-4dc4-af03-2f69b9f709de/tool-results/webfetch-1779514649704-f3ctw9.bin /tmp/aama_design/desktop.bin.gz)",
+      "Read(//tmp/**)",
+      "Bash(gzip -d desktop.bin.gz)",
+      "Read(//private/tmp/aama_design/**)",
+      "Bash(xxd /tmp/aama_design/desktop.bin)",
+      "Bash(mkdir -p /tmp/aama_desktop /tmp/aama_mobile)",
+      "Bash(tar xf *)",
+      "Bash(cp /Users/saujan/.claude/projects/-Users-saujan-Desktop-Antigravity-1-Aama-Removals/33b46d7b-5ac8-4dc4-af03-2f69b9f709de/tool-results/webfetch-1779514649841-peiy9f.bin /tmp/aama_design/mobile.bin.gz)",
+      "Bash(gzip -d mobile.bin.gz)",
+      "Bash(cat /tmp/aama_desktop/aama-removals/README.md)",
+      "Read(//private/tmp/aama_desktop/aama-removals/**)",
+      "Bash(cat /tmp/aama_desktop/aama-removals/project/index.html)",
+      "Read(//private/tmp/aama_desktop/aama-removals/project/**)",
+      "Bash(cat /tmp/aama_desktop/aama-removals/project/\"Mobile Preview.html\")",
+      "Bash(cat /tmp/aama_desktop/aama-removals/project/styles.css)",
+      "Bash(sed -i '' 's|/\\\\* ===== MOBILE DESIGN \\(≤ 700px\\) — purpose-built ===== \\\\*/|/* ===== MOBILE DESIGN \\(≤ 768px\\) — purpose-built ===== */|' style.css)",
+      "Bash(sed -i '' 's/@media \\(max-width: 700px\\) {/@media \\(max-width: 768px\\) {/' style.css)",
+      "Bash(git commit *)"
+    ]
+  }
+}

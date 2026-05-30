@@ -5,7 +5,10 @@
       "Bash(gunzip -c design.gz)",
       "Bash(cat /tmp/design_bundle/aama-removals/project/index.html)",
       "Read(//private/tmp/design_bundle/aama-removals/project/**)",
-      "Read(//tmp/design_bundle/aama-removals/project/**)"
+      "Read(//tmp/design_bundle/aama-removals/project/**)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git push *)"
     ]
   }
 }
